@@ -268,11 +268,38 @@ export function adminBookings(bookings, { page, hasNext, notice, error, counts }
   `, { notice, error, counts });
 }
 
+// A slot with several pictures: each picture with its own delete button, and an input that
+// adds one or more files at the end of the list.
+function gallerySlot(slot, list) {
+  const info = homeMediaSlots[slot];
+  const full = list.length >= info.multiple;
+  return `<form class="admin-panel media-slot media-slot--gallery" method="post" enctype="multipart/form-data" action="/admin/bosh/${slot}" id="slot-${slot}">
+    <h2>${icon('image')} ${info.label} <span class="gallery-count">${list.length} / ${info.multiple}</span></h2>
+    ${list.length ? `<ol class="gallery-list">${list.map((path, position) => {
+      const previewId = `preview-${slot}-${position + 1}`;
+      return `<li class="gallery-item">
+        <div class="image-preview"><img id="${previewId}" src="${escapeHtml(path)}" alt="${info.label}, ${position + 1}-rasm"><span class="gallery-number">${position + 1}</span></div>
+        ${sizeNote(previewId, info.min, info.fit)}
+        <button class="button button--danger button--small" type="submit" name="remove" value="${escapeHtml(path)}" formnovalidate data-confirm="${position + 1}-rasmni o‘chirasizmi?">${icon('trash')} O‘chirish</button>
+      </li>`;
+    }).join('')}</ol>` : `<div class="image-preview"><span class="photo-placeholder">${icon('image')}<small>Rasm yuklanmagan</small></span></div>`}
+    <p class="fine-print">${info.hint}</p>
+    ${full ? `<p class="fine-print"><b>${info.multiple} ta rasm to‘ldi.</b> Yangisini qo‘shish uchun avval bittasini o‘chiring.</p>` : `
+    <label class="file-button">${icon('upload')} <span>Rasm qo‘shish</span>
+      <input type="file" name="file" multiple required accept="image/jpeg,image/png,image/webp" data-max="5242880" data-total="15728640" data-left="${info.multiple - list.length}">
+    </label>
+    <div class="departure-actions">
+      <button class="button button--primary button--small" type="submit">${icon('check')} Yuklash</button>
+    </div>`}
+  </form>`;
+}
+
 function mediaSlot(slot, current) {
   const info = homeMediaSlots[slot];
+  if (info.multiple) return gallerySlot(slot, current);
   const previewId = `preview-${slot}`;
   const audio = info.kind === 'audio';
-  return `<form class="admin-panel media-slot" method="post" enctype="multipart/form-data" action="/admin/bosh/${slot}">
+  return `<form class="admin-panel media-slot" method="post" enctype="multipart/form-data" action="/admin/bosh/${slot}" id="slot-${slot}">
     <h2>${icon(audio ? 'music' : 'image')} ${info.label}</h2>
     <div class="image-preview${audio ? ' image-preview--audio' : ''}">
       ${audio ? `<audio id="${previewId}" controls preload="none" ${current ? `src="${escapeHtml(current)}"` : 'hidden'}></audio>${current ? '' : `<span class="photo-placeholder" data-placeholder-for="${previewId}">${icon('music')}<small>Musiqa yuklanmagan</small></span>`}`

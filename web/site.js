@@ -60,6 +60,11 @@ if (hero) {
   const pauseButton = $('[data-pause]', hero);
   const rail = $('[data-rail]', hero);
   const DELAY = 10000;
+  // A section with several background pictures shows them in turn, every few seconds.
+  const GALLERY_DELAY = 5000;
+  let galleryTimer;
+  let galleryKey = '';
+  const galleryPositions = new Map();
   let set = hero.dataset.set;
   let slides = [];
   let index = 0;
@@ -106,6 +111,35 @@ if (hero) {
   };
   if (layers[0]) layers[0].dataset.src = $('img', layers[0])?.getAttribute('src') ?? '';
 
+  // Shows a slide's picture; when it has several, keeps changing them. Slides of one section
+  // share the list, so moving to the next slide carries on from the picture on screen.
+  function runGallery(slide) {
+    const list = (slide.dataset.gallery || slide.dataset.background || '').split(' ').filter(Boolean);
+    const key = list.join(' ');
+    // The same pictures are already taking turns: let them keep their rhythm.
+    if (list.length > 1 && key === galleryKey) return;
+    window.clearTimeout(galleryTimer);
+    galleryKey = list.length > 1 ? key : '';
+    if (list.length < 2) {
+      setBackground(list[0] ?? '');
+      return;
+    }
+    const onScreen = list.indexOf(layers[front]?.dataset.src);
+    let position = onScreen >= 0 ? onScreen : galleryPositions.get(key) ?? 0;
+    setBackground(list[position]);
+    preload(list[(position + 1) % list.length]);
+    const tick = () => {
+      if (!paused && started && !document.hidden) {
+        position = (position + 1) % list.length;
+        galleryPositions.set(key, position);
+        setBackground(list[position]);
+        preload(list[(position + 1) % list.length]);
+      }
+      galleryTimer = window.setTimeout(tick, GALLERY_DELAY);
+    };
+    galleryTimer = window.setTimeout(tick, GALLERY_DELAY);
+  }
+
   function useSet(name) {
     set = name;
     hero.dataset.set = name;
@@ -135,7 +169,7 @@ if (hero) {
       else button.removeAttribute('aria-current');
     });
     if (counter) counter.textContent = `${index + 1} / ${slides.length}`;
-    setBackground(active.dataset.background);
+    runGallery(active);
     preload(slides[(index + 1) % slides.length].dataset.background);
     const card = allCards.find((item) => item.dataset.goto === active.dataset.index);
     if (card && rail) rail.scrollTo({ left: card.offsetLeft - rail.offsetLeft - 8, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -195,6 +229,7 @@ if (hero) {
       if (started) return;
       started = true;
       setPaused(paused);
+      if (slides[index]) runGallery(slides[index]);
     },
     // Opens the slides of a section (or the advertised tours) at its first slide.
     open(name) {
@@ -423,6 +458,25 @@ for (const note of $$('[data-size-for]')) {
   image.addEventListener('error', update);
   new MutationObserver(update).observe(image, { attributes: true, attributeFilter: ['src', 'hidden'] });
   if (image.complete) update();
+}
+// ---------- Several pictures at once ----------
+for (const input of $$('input[type=file][multiple]')) {
+  const label = input.closest('label')?.querySelector('span');
+  const labelText = label?.textContent;
+  input.addEventListener('change', () => {
+    const files = [...input.files];
+    const max = Number(input.dataset.max);
+    const total = files.reduce((sum, file) => sum + file.size, 0);
+    const left = Number(input.dataset.left);
+    const large = files.find((file) => file.size > max);
+    let message = '';
+    if (files.length > left) message = `Yana ko‘pi bilan ${left} ta rasm qo‘shish mumkin.`;
+    else if (large) message = `${large.name} juda katta: ${(large.size / 1048576).toFixed(1)} MB. Har bir rasm 5 MB gacha bo‘lsin.`;
+    else if (total > Number(input.dataset.total)) message = 'Bir martada 15 MB gacha yuklang: rasmlarni bir nechta marta qo‘shing.';
+    input.setCustomValidity(message);
+    input.reportValidity();
+    if (label) label.textContent = files.length ? `${files.length} ta rasm tanlandi` : labelText;
+  });
 }
 // ---------- Admin helpers ----------
 const priceMode = $('[data-price-mode]');

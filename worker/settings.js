@@ -3,9 +3,11 @@
 // uses the picture: `fill` covers the screen unless that would cut away too much (then it is
 // shown whole), `cover` always fills its place and trims the edges.
 const WIDE_HINT = 'Ekranni to‘liq qoplashi uchun keng rasm eng yaxshisi: 2560×1160 px (kamida 1920×870). 16:9 rasm ham bo‘ladi, faqat tepa va pastidan biroz kesiladi. Asosiy narsani o‘rtaga joylang.';
+// Section backgrounds keep several pictures that take turns on the home screen.
+export const GALLERY_SECONDS = 5;
 const sectionBackground = (name) => ({
-  kind: 'image', label: `${name} foni`, min: '1920x870', fit: 'fill',
-  hint: `Yuqori menyuda «${name}» bosilganda bosh ekranda chiqadi. ${WIDE_HINT}`,
+  kind: 'image', label: `${name} foni`, min: '1920x870', fit: 'fill', multiple: 8,
+  hint: `Yuqori menyuda «${name}» bosilganda bosh ekranda chiqadi. 8 tagacha rasm yuklash mumkin: ular har ${GALLERY_SECONDS} soniyada almashib turadi. ${WIDE_HINT}`,
 });
 const sectionBanner = (name) => ({
   kind: 'image', label: `${name} kichik banneri`, min: '2400x600', fit: 'cover',
@@ -45,9 +47,12 @@ export async function homeMedia(db) {
   } catch {
     stored = {};
   }
-  return Object.fromEntries(Object.keys(homeMediaSlots).map((slot) => {
-    const path = stored[slot];
-    return [slot, typeof path === 'string' && MEDIA_PATH.test(path) ? path : ''];
+  const valid = (path) => typeof path === 'string' && MEDIA_PATH.test(path);
+  // Slots with several pictures hold a list (an older single picture becomes a list of one).
+  return Object.fromEntries(Object.entries(homeMediaSlots).map(([slot, info]) => {
+    const value = stored[slot];
+    if (info.multiple) return [slot, [...new Set((Array.isArray(value) ? value : [value]).filter(valid))].slice(0, info.multiple)];
+    return [slot, valid(value) ? value : ''];
   }));
 }
 

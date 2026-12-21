@@ -23,7 +23,7 @@ export const categoryCopy = {
 };
 export const statusNames = { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', cancelled: 'Bekor qilingan' };
 const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const ASSET_VERSION = 'unistay-5';
+const ASSET_VERSION = 'unistay-6';
 
 export const readableDate = (value, language) => {
   const [year, month, day] = value.split('-');
@@ -171,7 +171,15 @@ function sectionCopy(texts, key, language) {
   };
 }
 
-const tourBackground = (tour, media) => tour.background || media[`bg_${tour.category}`] || media.hero || tour.image || '';
+// A section's background pictures (several take turns on the home screen), else the general one.
+const sectionGallery = (media, key) => {
+  const list = Array.isArray(media[`bg_${key}`]) ? media[`bg_${key}`] : [media[`bg_${key}`]].filter(Boolean);
+  return list.length ? list : [media.hero].filter(Boolean);
+};
+// A tour's own advert picture; without one the slide shows its section's pictures.
+const tourGallery = (tour, media) => (tour.background ? [tour.background] : sectionGallery(media, tour.category));
+const tourBackground = (tour, media) => tourGallery(tour, media)[0] || tour.image || '';
+const galleryAttributes = (list) => `data-background="${escapeHtml(list[0] ?? '')}"${list.length > 1 ? ` data-gallery="${escapeHtml(list.join(' '))}"` : ''}`;
 
 // The slider has one set of slides for the advertised tours and one per section. The header
 // links switch sets, so each section shows its own picture and tours.
@@ -197,7 +205,7 @@ function slide(item, { set, index, active, media, language, copy }) {
   }
   if (item.category) {
     const key = item.category;
-    return `<article class="slide" ${attributes} data-background="${escapeHtml(media[`bg_${key}`] || media.hero || '')}" aria-label="${t(categoryNames[key])}">
+    return `<article class="slide" ${attributes} ${galleryAttributes(sectionGallery(media, key))} aria-label="${t(categoryNames[key])}">
       <p class="slide-kicker">${icon(categoryIcons[key])} UniStay · TerDU</p>
       <h2 class="slide-title">${escapeHtml(copy[key].title)}</h2>
       <p class="slide-text">${escapeHtml(copy[key].text)}</p>
@@ -206,8 +214,10 @@ function slide(item, { set, index, active, media, language, copy }) {
   }
   const { tour } = item;
   const background = tourBackground(tour, media);
+  const own = tourGallery(tour, media);
+  const gallery = own.length ? own : [background].filter(Boolean);
   const price = priceParts(tour, language);
-  return `<article class="slide" ${attributes} data-background="${escapeHtml(background)}" aria-label="${escapeHtml(tour.title)}">
+  return `<article class="slide" ${attributes} ${galleryAttributes(gallery)} aria-label="${escapeHtml(tour.title)}">
     <p class="slide-kicker">${icon(categoryIcons[tour.category])} ${t(categoryNames[tour.category])}${tour.illustration && background ? ` · ${t('Illyustratsiya')}` : ''}</p>
     <h2 class="slide-title">${escapeHtml(tour.title)}</h2>
     <ul class="slide-facts">
@@ -228,7 +238,7 @@ function heroSlider(tours, featured, initialSet, media, language, copy) {
   const visible = items.filter(({ set }) => set === current);
   const first = items.find(({ set }) => set === current);
   const firstBackground = first.item.tour ? tourBackground(first.item.tour, media) : first.item.category
-    ? media[`bg_${first.item.category}`] || media.hero || '' : media.hero || '';
+    ? sectionGallery(media, first.item.category)[0] || '' : media.hero || '';
   return `<section class="hero${visible.length < 2 ? ' hero--single' : ''}" data-hero data-set="${current}" aria-roledescription="${t('karusel')}" aria-label="${t('Reklama: tanlangan turpaketlar')}">
     <h1 class="visually-hidden">UniStay — ${t('TerDU qoshidagi turfirma')}</h1>
     <div class="hero-backdrop" aria-hidden="true">
@@ -302,7 +312,7 @@ function catalogSection(tours, category, media, language, copy) {
       href="${escapeHtml(localizedPath(`/?tur=${key}#turpaketlar`, language))}">${icon(categoryIcons[key])}<span>${t(title)}</span></a>`).join('');
   const panels = Object.keys(categoryNames).map((key) => {
     const matches = tours.filter((tour) => tour.category === key);
-    const background = media[`banner_${key}`] || media[`bg_${key}`];
+    const background = media[`banner_${key}`] || sectionGallery(media, key)[0];
     return `<div class="tab-panel" role="tabpanel" id="panel-${key}" aria-labelledby="tab-${key}" data-panel="${key}" ${key === category ? '' : 'hidden'}>
       <div class="panel-row${key === 'education' ? ' panel-row--cta' : ''}">
         <div class="panel-intro${background ? ' panel-intro--photo' : ''}">
@@ -476,7 +486,7 @@ export function tourDetail(tour, {
 } = {}) {
   const t = (text) => translate(language, text);
   const current = `/turlar/${tour.id}`;
-  const banner = tour.background || tour.image || media[`bg_${tour.category}`] || media.hero || '';
+  const banner = tour.background || tour.image || sectionGallery(media, tour.category)[0] || '';
   const request = tour.price_mode === 'request';
   return layout(`${tour.title} — UniStay`, `
     <section class="tour-hero">

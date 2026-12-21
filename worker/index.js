@@ -499,8 +499,41 @@ async function saveSectionText(db, key, form) {
   return redirect(`/admin?bolim=bosh&saqlandi=1#matn-${key}`);
 }
 
+// A slot with several pictures: add the chosen files to the end, or remove one picture.
+async function saveGallerySlot(env, slot, form) {
+  const db = env.DB;
+  const info = homeMediaSlots[slot];
+  const media = await homeMedia(db);
+  const list = media[slot];
+  if (form.has('remove')) {
+    const path = String(form.get('remove'));
+    if (!list.includes(path)) return homeMediaPage(db, { error: 'Bu rasm topilmadi.', status: 404 });
+    media[slot] = list.filter((item) => item !== path);
+    await saveHomeMedia(db, media);
+    await removeMedia(env, path);
+    return redirect(`/admin?bolim=bosh&saqlandi=1#slot-${slot}`);
+  }
+  const files = form.getAll('file').filter(hasFile);
+  if (!files.length) return homeMediaPage(db, { error: 'Rasmni tanlang.', status: 400 });
+  if (list.length + files.length > info.multiple) {
+    return homeMediaPage(db, { error: `${info.label}: ko‘pi bilan ${info.multiple} ta rasm. Hozir ${list.length} ta bor.`, status: 400 });
+  }
+  const uploads = [];
+  for (const file of files) {
+    const upload = await readUpload(file, info.kind);
+    if (upload.error) return homeMediaPage(db, { error: `${info.label} (${file.name}): ${upload.error}`, status: 400 });
+    uploads.push(upload);
+  }
+  const added = [];
+  for (const upload of uploads) added.push(await storeUpload(env, upload));
+  media[slot] = [...list, ...added];
+  await saveHomeMedia(db, media);
+  return redirect(`/admin?bolim=bosh&saqlandi=1#slot-${slot}`);
+}
+
 async function saveMediaSlot(env, slot, form) {
   const db = env.DB;
+  if (homeMediaSlots[slot].multiple) return saveGallerySlot(env, slot, form);
   const media = await homeMedia(db);
   const old = media[slot];
   if (form.has('remove')) {
@@ -514,7 +547,7 @@ async function saveMediaSlot(env, slot, form) {
   }
   await saveHomeMedia(db, media);
   if (old && old !== media[slot]) await removeMedia(env, old);
-  return redirect('/admin?bolim=bosh&saqlandi=1');
+  return redirect(`/admin?bolim=bosh&saqlandi=1#slot-${slot}`);
 }
 
 async function savePayment(db, form) {
