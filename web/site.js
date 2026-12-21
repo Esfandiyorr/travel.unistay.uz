@@ -294,7 +294,9 @@ if (tabs.length) {
   const panels = $$('[data-panel]');
   const categories = new Set(tabs.map((tab) => tab.dataset.tab));
   const localeLinks = $$('.language-nav a');
-  const apply = (selected, { focus = false } = {}) => {
+  // The header marks a section only once one is chosen: opening the site shows its own first
+  // picture, not a section, though the catalog below starts on Ichki turizm.
+  const apply = (selected, { focus = false, mark = true } = {}) => {
     tabs.forEach((tab) => {
       const active = tab.dataset.tab === selected;
       tab.setAttribute('aria-selected', String(active));
@@ -303,7 +305,7 @@ if (tabs.length) {
     });
     panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== selected; });
     $$('[data-tab-link]').forEach((link) => {
-      if (link.dataset.tabLink === selected) link.setAttribute('aria-current', 'true');
+      if (mark && link.dataset.tabLink === selected) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
     localeLinks.forEach((link) => {
@@ -345,7 +347,8 @@ if (tabs.length) {
     });
   });
   const initial = new URLSearchParams(window.location.search).get('tur');
-  apply(categories.has(initial) ? initial : (tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.tab ?? 'domestic'));
+  apply(categories.has(initial) ? initial : (tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.tab ?? 'domestic'),
+    { mark: categories.has(initial) });
 }
 
 // ---------- Booking form ----------

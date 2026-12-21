@@ -5,7 +5,7 @@ import {
 import { priceModes } from './services.js';
 import { tourTextLimits, translatedTourFields } from './tour-text.js';
 import {
-  alert, categoryCopy, categoryIcons, categoryNames, escapeHtml, icon, layout, money, readableDate, statusNames,
+  alert, categoryIcons, categoryNames, escapeHtml, icon, layout, money, readableDate, statusNames, textDefaults,
 } from './views.js';
 
 const sections = {
@@ -323,8 +323,8 @@ function sectionTextForm(key, texts) {
   const saved = texts?.[key] ?? {};
   const inputs = (language) => {
     const values = saved[language] ?? {};
-    const title = translate(language, categoryNames[key]);
-    const text = translate(language, categoryCopy[key]);
+    const title = translate(language, textDefaults(key).title);
+    const text = translate(language, textDefaults(key).text);
     return `<label>Sarlavha
         <input name="title_${language}" maxlength="${sectionTextLimits.title}" value="${escapeHtml(values.title ?? '')}" placeholder="${escapeHtml(title)}">
       </label>
@@ -333,8 +333,8 @@ function sectionTextForm(key, texts) {
       </label>`;
   };
   return `<form class="admin-panel banner-text" method="post" action="/admin/bosh/matn-${key}" id="matn-${key}">
-    <h2>${icon('quote')} Banner yozuvi</h2>
-    <p class="fine-print">Bosh ekrandagi bo‘lim slaydida va pastdagi katalog bannerida chiqadi. Qator tashlash mumkin. Bo‘sh qoldirsangiz, kulrang yozilgan standart matn chiqadi.</p>
+    <h2>${icon('quote')} ${key === 'start' ? 'Saytga kirgandagi yozuv' : 'Banner yozuvi'}</h2>
+    <p class="fine-print">${key === 'start' ? 'Saytga kirganda bosh ekrandagi birinchi slaydda chiqadi.' : 'Bosh ekrandagi bo‘lim slaydida va pastdagi katalog bannerida chiqadi.'} Qator tashlash mumkin. Bo‘sh qoldirsangiz, kulrang yozilgan standart matn chiqadi.</p>
     ${inputs('uz')}
     ${sectionTextLanguages.filter((language) => language !== 'uz').map((language) => `<details class="translation">
       <summary lang="${language}">${languages[language]} (ixtiyoriy)</summary>
@@ -349,7 +349,11 @@ export function adminHomeMedia(media, { texts, notice, error, counts, featured }
     <p class="admin-lead">${icon('star')}<span>Bosh ekran slayderida <b>${featured}</b> ta tanlangan turpaket. Yuqori menyuda bo‘lim bosilganda slayder shu bo‘limning foni, yozuvi va turpaketlarini ko‘rsatadi. Har bir bo‘lim uchun quyida: bosh ekran foni, katalogdagi kichik banner rasmi va banner yozuvi. Turpaketning o‘z «Reklama / orqa fon rasmi» bo‘lsa (<a href="/admin?bolim=turlar">turpaketni tahrirlash</a>), uning slaydida o‘sha rasm chiqadi.</span></p>
     <section class="admin-group">
       <h2 class="admin-group-title">${icon('globe')} Umumiy</h2>
-      <div class="media-grid">${['intro', 'music', 'hero'].map((slot) => mediaSlot(slot, media[slot])).join('')}</div>
+      <div class="media-grid">
+        ${['start'].map((slot) => mediaSlot(slot, media[slot])).join('')}
+        ${sectionTextForm('start', texts)}
+        ${['intro', 'music', 'hero'].map((slot) => mediaSlot(slot, media[slot])).join('')}
+      </div>
     </section>
     ${sectionKeys.map((key) => `<section class="admin-group" aria-labelledby="group-${key}">
       <h2 class="admin-group-title" id="group-${key}">${icon(categoryIcons[key])} ${categoryNames[key]}</h2>

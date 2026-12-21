@@ -23,7 +23,7 @@ export const categoryCopy = {
 };
 export const statusNames = { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', cancelled: 'Bekor qilingan' };
 const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const ASSET_VERSION = 'unistay-6';
+const ASSET_VERSION = 'unistay-7';
 
 export const readableDate = (value, language) => {
   const [year, month, day] = value.split('-');
@@ -162,15 +162,23 @@ function fittedPhoto(src, className, { priority = false } = {}) {
   return `<img class="${className}-fill" ${source} alt="" aria-hidden="true"><img class="${className}-photo" ${source} alt=""${priority ? ' fetchpriority="high"' : ''}>`;
 }
 
-// A section's banner words: the admin's text for this language, else the built-in wording.
+// Built-in words of a banner: the first slide of the site (`start`) or a section's.
+export const textDefaults = (key) => (key === 'start'
+  ? { title: 'Sayohatni biz bilan boshlang', text: 'UniStay — TerDU qoshidagi turfirma: ichki va tashqi turizm, gid xizmati, ta’lim va biznes sayohatlari.' }
+  : { title: categoryNames[key], text: categoryCopy[key] });
+
+// A banner's words: the admin's text for this language, else the built-in wording.
 function sectionCopy(texts, key, language) {
   const custom = texts?.[key]?.[language] ?? {};
+  const defaults = textDefaults(key);
   return {
-    title: custom.title || translate(language, categoryNames[key]),
-    text: custom.text || translate(language, categoryCopy[key]),
+    title: custom.title || translate(language, defaults.title),
+    text: custom.text || translate(language, defaults.text),
   };
 }
 
+// The pictures of the first slide when a visitor opens the site, else the general one.
+const startGallery = (media) => (media.start?.length ? media.start : [media.hero].filter(Boolean));
 // A section's background pictures (several take turns on the home screen), else the general one.
 const sectionGallery = (media, key) => {
   const list = Array.isArray(media[`bg_${key}`]) ? media[`bg_${key}`] : [media[`bg_${key}`]].filter(Boolean);
@@ -183,8 +191,10 @@ const galleryAttributes = (list) => `data-background="${escapeHtml(list[0] ?? ''
 
 // The slider has one set of slides for the advertised tours and one per section. The header
 // links switch sets, so each section shows its own picture and tours.
-function heroSets(tours, featured) {
-  const sets = [['all', featured.length ? featured.map((tour) => ({ tour })) : [{ welcome: true }]]];
+function heroSets(tours, featured, media) {
+  // Opening the site shows its own picture first (once the admin uploads one), then the advertised tours.
+  const advertised = featured.map((tour) => ({ tour }));
+  const sets = [['all', media.start?.length || !advertised.length ? [{ welcome: true }, ...advertised] : advertised]];
   for (const key of Object.keys(categoryNames)) {
     const own = tours.filter((tour) => tour.category === key);
     const ordered = [...own.filter((tour) => tour.featured), ...own.filter((tour) => !tour.featured)].slice(0, 8);
@@ -197,9 +207,10 @@ function slide(item, { set, index, active, media, language, copy }) {
   const t = (text) => translate(language, text);
   const attributes = `data-slide data-set="${set}" data-index="${index}" ${active ? '' : 'hidden'} aria-roledescription="${t('slayd')}"`;
   if (item.welcome) {
-    return `<article class="slide" ${attributes} data-background="${escapeHtml(media.hero || '')}" aria-label="UniStay">
+    return `<article class="slide" ${attributes} ${galleryAttributes(startGallery(media))} aria-label="UniStay">
       <p class="slide-kicker">UniStay · TerDU</p>
-      <h2 class="slide-title">${t('Sayohatni biz bilan boshlang')}</h2>
+      <h2 class="slide-title">${escapeHtml(copy.start.title)}</h2>
+      <p class="slide-text">${escapeHtml(copy.start.text)}</p>
       <a class="button button--accent button--lg" href="#turpaketlar">${t('Yo‘nalishlar')} ${icon('down')}</a>
     </article>`;
   }
@@ -231,14 +242,14 @@ function slide(item, { set, index, active, media, language, copy }) {
 
 function heroSlider(tours, featured, initialSet, media, language, copy) {
   const t = (text) => translate(language, text);
-  const sets = heroSets(tours, featured);
+  const sets = heroSets(tours, featured, media);
   const current = sets.some(([set]) => set === initialSet) ? initialSet : 'all';
   let counter = 0;
   const items = sets.flatMap(([set, list]) => list.map((item, position) => ({ item, set, position, index: counter++ })));
   const visible = items.filter(({ set }) => set === current);
   const first = items.find(({ set }) => set === current);
   const firstBackground = first.item.tour ? tourBackground(first.item.tour, media) : first.item.category
-    ? sectionGallery(media, first.item.category)[0] || '' : media.hero || '';
+    ? sectionGallery(media, first.item.category)[0] || '' : startGallery(media)[0] || '';
   return `<section class="hero${visible.length < 2 ? ' hero--single' : ''}" data-hero data-set="${current}" aria-roledescription="${t('karusel')}" aria-label="${t('Reklama: tanlangan turpaketlar')}">
     <h1 class="visually-hidden">UniStay — ${t('TerDU qoshidagi turfirma')}</h1>
     <div class="hero-backdrop" aria-hidden="true">
@@ -375,7 +386,7 @@ function contactSection(language, { sent = false, values = {}, error } = {}) {
 
 export function home(tours, { category, heroSet = 'all', media, texts, slides, contactState = {}, language = 'uz' }) {
   const t = (text) => translate(language, text);
-  const copy = Object.fromEntries(Object.keys(categoryNames).map((key) => [key, sectionCopy(texts, key, language)]));
+  const copy = Object.fromEntries(['start', ...Object.keys(categoryNames)].map((key) => [key, sectionCopy(texts, key, language)]));
   const current = category === 'domestic' ? '/' : `/?tur=${category}`;
   return layout(t('UniStay — TerDU qoshidagi turfirma'), `
     ${intro(media, language)}

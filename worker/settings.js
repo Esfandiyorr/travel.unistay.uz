@@ -23,6 +23,10 @@ export const homeMediaSlots = {
     kind: 'audio', label: 'Musiqa (MP3)',
     hint: 'Yuklangach, bosh sahifada musiqa tugmasi chiqadi. Musiqa mijoz «Ha, boshladik!» yoki musiqa tugmasini bosganda boshlanadi. MP3, 16 MB gacha.',
   },
+  start: {
+    kind: 'image', label: 'Saytga kirganda chiqadigan rasm', min: '1920x870', fit: 'fill', multiple: 8,
+    hint: `Saytga kirganda, hech qaysi bo‘lim tanlanmaganda, bosh ekranda birinchi bo‘lib chiqadi. Undan keyin tanlangan turpaketlar slaydlari keladi. 8 tagacha rasm yuklash mumkin: ular har ${GALLERY_SECONDS} soniyada almashib turadi. ${WIDE_HINT}`,
+  },
   hero: {
     kind: 'image', label: 'Reklama uchun umumiy fon', min: '1920x870', fit: 'fill',
     hint: `Turpaketning va bo‘limning o‘z rasmi bo‘lmasa, slayderda shu rasm chiqadi. ${WIDE_HINT}`,
@@ -67,6 +71,8 @@ export async function saveHomeMedia(db, media) {
 // catalog banner), written by the admin per language. An empty value keeps the built-in words.
 export const sectionTextLimits = { title: 80, text: 500 };
 export const sectionKeys = ['domestic', 'international', 'guide', 'education'];
+// `start` is the first slide shown when a visitor opens the site.
+export const textKeys = ['start', ...sectionKeys];
 export const sectionTextLanguages = ['uz', 'en', 'de'];
 
 export async function sectionTexts(db) {
@@ -78,7 +84,7 @@ export async function sectionTexts(db) {
     stored = {};
   }
   const text = (value, limit) => (typeof value === 'string' ? value.slice(0, limit) : '');
-  return Object.fromEntries(sectionKeys.map((key) => [key, Object.fromEntries(sectionTextLanguages.map((language) => {
+  return Object.fromEntries(textKeys.map((key) => [key, Object.fromEntries(sectionTextLanguages.map((language) => {
     const item = stored?.[key]?.[language] ?? {};
     return [language, { title: text(item.title, sectionTextLimits.title), text: text(item.text, sectionTextLimits.text) }];
   }))]));

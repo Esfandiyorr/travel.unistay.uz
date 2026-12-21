@@ -11,7 +11,7 @@ import {
 } from './admin-views.js';
 import { messageLimits } from './contact.js';
 import {
-  homeMedia, homeMediaSlots, saveHomeMedia, saveSectionTexts, sectionTextLanguages, sectionTextLimits, sectionTexts,
+  homeMedia, homeMediaSlots, saveHomeMedia, saveSectionTexts, sectionTextLanguages, sectionTextLimits, sectionTexts, textKeys,
 } from './settings.js';
 import { priceModes } from './services.js';
 import {
@@ -586,7 +586,7 @@ async function adminRoute(env, url, form) {
     if (collection === 'tolov' && id === undefined) return savePayment(db, form);
     if (collection === 'bronlar' && CODE_RE.test(id ?? '')) return updateBooking(db, id, form);
     if (collection === 'bosh' && inEnum(homeMediaSlots, id ?? '')) return saveMediaSlot(env, id, form);
-    if (collection === 'bosh' && /^matn-/.test(id ?? '') && inEnum(categoryNames, id.slice(5))) return saveSectionText(db, id.slice(5), form);
+    if (collection === 'bosh' && /^matn-/.test(id ?? '') && textKeys.includes(id.slice(5))) return saveSectionText(db, id.slice(5), form);
     if (collection === 'murojaatlar' && NUMBER_RE.test(id ?? '')) {
       const result = await db.prepare('UPDATE contact_messages SET handled = ? WHERE id = ?')
         .bind(Number(form.has('handled')), Number(id)).run();
