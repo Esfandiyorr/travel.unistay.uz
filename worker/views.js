@@ -221,6 +221,10 @@ export function tourDetail(tour, { payment, today, code, values = {}, error, lan
       <div class="detail-grid">
         <article class="tour-story">
           <img class="detail-image" src="${escapeHtml(tour.image)}" alt="${escapeHtml(tour.sample ? tour.title + ' · ' + t('Illyustratsiya') : tour.title)}" width="960" height="620">
+          ${tour.id === 'termiz-shahar' && tour.sample ? `<figure class="city-gallery">
+            ${['arxeologiya', 'madaniyat', 'savdo'].map(name => `<img src="/assets/termiz-${name}.webp" width="768" height="512" alt="" loading="lazy">`).join('')}
+            <figcaption>${t('Illyustratsiya')}</figcaption>
+          </figure>` : ''}
           <p class="detail-summary">${escapeHtml(tour.summary)}</p>
           <div class="story-block"><h2>${t('Sayohat dasturi')}</h2>
             <ul class="itinerary">${lines(tour.itinerary).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>

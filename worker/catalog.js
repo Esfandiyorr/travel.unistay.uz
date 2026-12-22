@@ -14,6 +14,13 @@ export const sampleTours = [
     included: 'Mahalliy gid\nMarshrut bo‘yicha transport',
   },
   {
+    id: 'termiz-shahar', title: 'Shahar bo‘ylab', category: 'domestic', location: 'Termiz',
+    days: 1, price: 250000, image: '/assets/termiz-shahar.webp',
+    summary: 'Termizning ikki muzeyini tomosha qiling, mashinada shaharni aylaning va Termiz Free Zone savdo majmuasida xarid qiling.',
+    itinerary: '09:00 · Termiz arxeologiya muzeyida qadimiy topilmalar bilan tanishuv.\n10:30 · Madaniyat muzeyida mahalliy san’at va an’analar.\n12:00 · Mashinada Termiz bo‘ylab bir soatlik sayohat.\n13:00 · Termiz Free Zone savdo majmuasida xaridlar uchun erkin vaqt.',
+    included: 'Ikki muzeyga kirish chiptalari\nShahar bo‘ylab mashinada 1 soatlik sayohat\nGid xizmati',
+  },
+  {
     id: 'sangardak', title: 'Sangardak sharsharasi', category: 'domestic', location: 'Sariosiyo',
     days: 1, price: 450000, image: '/assets/sangardak.webp',
     summary: 'Sariosiyoning yashil darasi, salqin sharshara va tabiat qo‘ynida hordiq.',
@@ -37,20 +44,24 @@ export const sampleTours = [
 ];
 
 export async function ensureCatalog(db) {
-  const ready = await db.prepare("SELECT 1 FROM site_settings WHERE key = 'catalog_seeded'").first();
-  if (ready) return;
+  const ready = await db.prepare("SELECT value FROM site_settings WHERE key = 'catalog_seeded'").first();
+  if (ready?.value === '2') return;
   const createdAt = new Date().toISOString();
-  const inserts = sampleTours.map((tour, order) => db.prepare(`
-    INSERT INTO tours
-      (id, title, category, location, days, price, summary, itinerary, included, image, sample, published, sort_order, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
-    ON CONFLICT(id) DO NOTHING
-  `).bind(
-    tour.id, tour.title, tour.category, tour.location, tour.days, tour.price, tour.summary,
-    tour.itinerary, tour.included, tour.image, order + 1, createdAt,
-  ));
+  const inserts = sampleTours.flatMap((tour, order) => {
+    // Existing catalogs may have had other samples removed by the owner.
+    if (ready && tour.id !== 'termiz-shahar') return [];
+    return db.prepare(`
+      INSERT INTO tours
+        (id, title, category, location, days, price, summary, itinerary, included, image, sample, published, sort_order, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
+      ON CONFLICT(id) DO NOTHING
+    `).bind(
+      tour.id, tour.title, tour.category, tour.location, tour.days, tour.price, tour.summary,
+      tour.itinerary, tour.included, tour.image, order + 1, createdAt,
+    );
+  });
   await db.batch([
     ...inserts,
-    db.prepare("INSERT INTO site_settings (key, value) VALUES ('catalog_seeded', '1') ON CONFLICT(key) DO NOTHING"),
+    db.prepare("INSERT INTO site_settings (key, value) VALUES ('catalog_seeded', '2') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
   ]);
 }

@@ -183,6 +183,9 @@ svg { display: block; }
 .detail-meta { font-size: .92rem; }
 .detail-meta .icon { width: 17px; height: 17px; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 28px; align-items: start; }
+.city-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 0; }
+.city-gallery img { width: 100%; height: auto; border-radius: 10px; }
+.city-gallery figcaption { grid-column: 1 / -1; font-size: .8rem; text-align: right; }
 .detail-image { width: 100%; height: auto; aspect-ratio: 1.6; border-radius: 18px; background: #e1e7da; }
 .detail-summary { color: var(--muted); font-size: 1.12rem; margin: 20px 0 27px; max-width: 60ch; }
 .story-block { border-top: 1px solid var(--line); padding: 23px 0 22px; }
