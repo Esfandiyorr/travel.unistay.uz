@@ -1,6 +1,6 @@
 import { surxondaryoTours } from './surxondaryo-tours.js';
 import { previous3dSummary, previousTermezItinerary, termezLiveTour } from './termez-tour.js';
-import { termezCityTour } from './termez-city-tour.js';
+import { draftCityTour, termezCityTour } from './termez-city-tour.js';
 import { programTours, sampleTourExtras } from './catalog-programs.js';
 
 export const sampleTours = [
@@ -49,7 +49,26 @@ const termezKey = 'catalog_termiz_live';
 const cityKey = 'catalog_termiz_city_tour';
 // Guide services, education trips and what the sample tours leave out of the price.
 const programsKey = 'catalog_programs';
-const featuredIds = new Set(['termiz-6-yonalish', 'termiz-shahri-boylab', 'boysun', 'istanbul', 'tbilisi']);
+const featuredIds = new Set(['termiz-6-yonalish', 'termiz-shahar', 'boysun', 'istanbul', 'tbilisi']);
+
+// Gives a live row of the city tour's first draft the current words and photos, field by field,
+// so that anything the admin has changed stays.
+function replaceDraftCityTour(db) {
+  const fields = ['title', 'summary', 'itinerary', 'included', 'image'];
+  return db.prepare(`
+    UPDATE tours SET ${fields.map((field) => `${field} = CASE WHEN ${field} = ? THEN ? ELSE ${field} END`).join(', ')},
+      background = CASE WHEN background IN ('', ?) THEN ? ELSE background END,
+      excluded = CASE WHEN excluded = '' THEN ? ELSE excluded END,
+      gallery = CASE WHEN gallery = '[]' THEN ? ELSE gallery END,
+      translations = CASE WHEN json_extract(translations, '$.en.summary') = ? THEN ? ELSE translations END
+    WHERE id = ?
+  `).bind(
+    ...fields.flatMap((field) => [draftCityTour[field], termezCityTour[field]]),
+    draftCityTour.background, termezCityTour.background, termezCityTour.excluded,
+    JSON.stringify(termezCityTour.gallery), draftCityTour.englishSummary, JSON.stringify(termezCityTour.translations),
+    termezCityTour.id,
+  );
+}
 
 export async function ensureCatalog(db) {
   const { results } = await db.prepare("SELECT key FROM site_settings WHERE key IN ('catalog_seeded', ?, ?, ?, ?)")
@@ -88,6 +107,7 @@ export async function ensureCatalog(db) {
     termezLiveTour.summary, termezLiveTour.itinerary, termezLiveTour.included,
     JSON.stringify(termezLiveTour.translations), termezLiveTour.id, previousTermezItinerary,
   )];
+  if (!done.has(cityKey)) refresh.push(replaceDraftCityTour(db));
   const details = done.has(programsKey) ? [] : [
     ...Object.entries(sampleTourExtras).map(([id, excluded]) => db.prepare(`
       UPDATE tours SET excluded = ? WHERE id = ? AND sample = 1 AND excluded = ''
