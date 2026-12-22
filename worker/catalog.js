@@ -48,6 +48,7 @@ const termezKey = 'catalog_termiz_live';
 const cityTour = {
   id: 'termiz-shahar', title: 'Shahar bo‘ylab', category: 'domestic', location: 'Termiz',
   days: 1, price: 250000, image: '/assets/termiz-shahar.webp',
+  background: '/assets/termiz-shahar-fon.webp',
   summary: 'Termizning ikki muzeyini tomosha qiling, mashinada shaharni aylaning va Termiz Free Zone savdo majmuasida xarid qiling.',
   itinerary: '09:00 · Termiz arxeologiya muzeyida qadimiy topilmalar bilan tanishuv.\n10:30 · Madaniyat muzeyida mahalliy san’at va an’analar.\n12:00 · Mashinada Termiz bo‘ylab bir soatlik sayohat.\n13:00 · Termiz Free Zone savdo majmuasida xaridlar uchun erkin vaqt.',
   included: 'Ikki muzeyga kirish chiptalari\nShahar bo‘ylab mashinada 1 soatlik sayohat\nGid xizmati',
@@ -90,13 +91,13 @@ export async function ensureCatalog(db) {
   const inserts = tours.map((tour) => db.prepare(`
     INSERT INTO tours
       (id, title, category, location, days, price, price_mode, audience, summary, itinerary, included, excluded,
-        image, sample, published, featured, sort_order, created_at, translations)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, ?, ?)
+        image, background, sample, published, featured, sort_order, created_at, translations)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?, ?, ?)
     ON CONFLICT(id) DO NOTHING
   `).bind(
     tour.id, tour.title, tour.category, tour.location, tour.days, tour.price, tour.price_mode ?? 'person',
     tour.audience ?? '', tour.summary, tour.itinerary, tour.included, tour.excluded ?? '',
-    tour.image ?? '', Number(featuredIds.has(tour.id)), tour.sortOrder, createdAt,
+    tour.image ?? '', tour.background ?? '', Number(featuredIds.has(tour.id)), tour.sortOrder, createdAt,
     tour.translations ? JSON.stringify(tour.translations) : null,
   ));
   // A row added by the first version of migration 0004 and never edited gets the current text.
