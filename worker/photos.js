@@ -29,8 +29,13 @@ export function photoCredits(paths) {
 const museumPhotos = 'Jonibek Qo‘zimurodov';
 const ccBySa = 'CC BY-SA 4.0';
 
-// Real photos from Wikimedia Commons, cropped and resized for the site.
+const illustration = { uz: 'Illyustratsiya', en: 'Illustration', de: 'Illustration' };
+
+// Photos with a credit are from Wikimedia Commons, cropped and resized for the site.
 const sitePhotos = {
+  '/assets/termiz-arxeologiya.webp': { caption: illustration },
+  '/assets/termiz-madaniyat.webp': { caption: illustration },
+  '/assets/termiz-savdo.webp': { caption: illustration },
   '/assets/arxeologiya-muzeyi-fon.webp': {
     credit: { author: museumPhotos, license: ccBySa, source: 'https://commons.wikimedia.org/wiki/File:Arxeologiya_muzey_(12).jpg' },
   },
