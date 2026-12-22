@@ -43,6 +43,13 @@
       "when": 1797652845087,
       "tag": "0005_modern_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797919434952,
+      "tag": "0006_tour_gallery",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,10 @@
 # Unistay source and publication
 
-The live booking site is published on ChatGPT Sites. Keep its source and `Esfandiyorr/Unistay.uz` on the same commit when publishing code changes.
+The live site is https://unistay.uz. It runs on Cloudflare Workers (Worker `unistay-uz`), and Cloudflare Workers Builds deploys every push to the `cloudflare-migration` branch of `Esfandiyorr/Unistay.uz`. The earlier ChatGPT Sites copy is retired: do not edit, publish or link to it.
 
-1. Open the existing Sites source checkout with the normal Sites workflow. Review both `main` branches before editing. Merge any divergent changes without rewriting history.
-2. Run `npm run git:sync` in the Sites checkout before the source push. This configures `git push origin` to publish to the Sites source repository and GitHub.
-3. Before saving the Sites version, verify that both remotes have the commit used to build the site. If one push failed, retry that destination with the same commit. Use the normal Sites save and deployment steps.
+1. Start from the latest `cloudflare-migration` and work on a separate branch. Merge divergent changes without rewriting history.
+2. Tours, pictures, texts and music are edited in the admin panel (`/admin`) and stored in the live database. Change code only for what the admin panel cannot do.
+3. Photos shipped with the code need permission or a free licence. List their author and licence in `worker/photos.js`.
+4. Push to `cloudflare-migration` only after the site owner approves, because it goes live at once. Then check that "Workers Builds: unistay-uz" succeeded on that commit.
 
 Store credentials, runtime data, and booking records in their existing protected locations. Commit source files and migration definitions.

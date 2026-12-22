@@ -3,6 +3,7 @@ import { placeGroups } from './places.js';
 import { contact, messageLimits } from './contact.js';
 import { alert, currency, escapeHtml, icon, money } from './ui.js';
 import { textLines } from './services.js';
+import { photoCaption, photoCredits, tourPhotos } from './photos.js';
 import { mapTours, termezMapSection } from './termez-map.js';
 
 export { alert, escapeHtml, icon, money };
@@ -23,7 +24,7 @@ export const categoryCopy = {
 };
 export const statusNames = { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', cancelled: 'Bekor qilingan' };
 const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const ASSET_VERSION = 'unistay-7';
+const ASSET_VERSION = 'unistay-8';
 
 export const readableDate = (value, language) => {
   const [year, month, day] = value.split('-');
@@ -492,6 +493,36 @@ function requestContact(language) {
   </div>`;
 }
 
+// The tour's own pictures. site.js opens a picture whole in a window over the page; without
+// it the link opens the file. Photos shipped with the site carry their author and licence.
+function photoSection(tour, language) {
+  const t = (text) => translate(language, text);
+  const photos = tourPhotos(tour);
+  const credits = photoCredits([tour.background || tour.image, tour.image, ...photos]);
+  if (!photos.length && !credits.length) return '';
+  const credit = credits.length ? `<p class="photo-credits">${t('Surat mualliflari')}: ${credits.map(({ author, license, source }) => (
+    `<a href="${escapeHtml(source)}" target="_blank" rel="noopener">${escapeHtml(author)}</a> (${escapeHtml(license)})`)).join(', ')}. ${t('Suratlar o‘lchamga moslab qirqilgan.')}</p>` : '';
+  if (!photos.length) return credit;
+  return `<section class="story-block tour-photos">
+    <h2>${t('Suratlar')}</h2>
+    <ul class="photo-grid" data-photos>${photos.map((path, index) => {
+      const caption = photoCaption(path, language);
+      return `<li><a href="${escapeHtml(path)}" target="_blank" rel="noopener" data-caption="${escapeHtml(caption)}">
+        <img src="${escapeHtml(path)}" alt="${escapeHtml(caption || `${tour.title}, ${index + 1}`)}" width="600" height="400" loading="lazy">
+        ${caption ? `<span>${escapeHtml(caption)}</span>` : ''}
+      </a></li>`;
+    }).join('')}</ul>
+    ${credit}
+    <dialog class="photo-viewer" data-photo-viewer aria-label="${t('Suratlar')}">
+      <img alt="">
+      <p></p>
+      <button type="button" class="photo-viewer-prev" data-step="-1" aria-label="${t('Oldingi')}">${icon('prev')}</button>
+      <button type="button" class="photo-viewer-next" data-step="1" aria-label="${t('Keyingi')}">${icon('next')}</button>
+      <button type="button" class="photo-viewer-close" data-close aria-label="${t('Yopish')}">${icon('x')}</button>
+    </dialog>
+  </section>`;
+}
+
 export function tourDetail(tour, {
   payment, today, code, values = {}, error, language = 'uz', shareUrl, media = {},
 } = {}) {
@@ -520,14 +551,11 @@ export function tourDetail(tour, {
     </section>
     <div class="wrap tour-layout">
       <article class="tour-main">
-        ${tour.id === 'termiz-shahar' && tour.sample ? `<figure class="city-gallery">
-          ${['arxeologiya', 'madaniyat', 'savdo'].map(name => `<img src="/assets/termiz-${name}.webp" width="768" height="512" alt="" loading="lazy">`).join('')}
-          <figcaption>${t('Illyustratsiya')}</figcaption>
-        </figure>` : ''}
         <p class="tour-summary">${escapeHtml(tour.summary)}</p>
         <div class="share-row">
           <a class="button button--telegram" href="${escapeHtml(shareUrl)}" target="_blank" rel="noopener" data-telegram-share>${icon('telegram')} ${t('Telegramda ulashish')}</a>
         </div>
+        ${photoSection(tour, language)}
         <section class="story-block"><h2>${t('Sayohat dasturi')}</h2>
           <ul class="itinerary">${lines(tour.itinerary).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>
         </section>

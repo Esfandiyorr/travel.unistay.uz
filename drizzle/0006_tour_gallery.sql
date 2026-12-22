@@ -1,0 +1,1 @@
+ALTER TABLE `tours` ADD `gallery` text DEFAULT '[]' NOT NULL;

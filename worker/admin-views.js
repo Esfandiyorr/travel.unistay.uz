@@ -3,6 +3,7 @@ import {
   homeMediaSlots, sectionKeys, sectionTextLanguages, sectionTextLimits,
 } from './settings.js';
 import { priceModes } from './services.js';
+import { MAX_TOUR_PHOTOS, tourPhotos } from './photos.js';
 import { tourTextLimits, translatedTourFields } from './tour-text.js';
 import {
   alert, categoryIcons, categoryNames, escapeHtml, icon, layout, money, readableDate, statusNames, textDefaults,
@@ -129,6 +130,27 @@ function imageField({ name, label, current, size, min, fit, hint, category }) {
   </div>`;
 }
 
+// The tour page's own pictures: tick the ones to delete, choose files to add, then save the form.
+function tourGalleryField(tour) {
+  const photos = tourPhotos(tour);
+  const left = MAX_TOUR_PHOTOS - photos.length;
+  return `<div class="tour-gallery-field" id="suratlar">
+    <h3>Qo‘shimcha suratlar <span class="gallery-count">${photos.length} / ${MAX_TOUR_PHOTOS}</span></h3>
+    <p class="fine-print">Tur sahifasida «Suratlar» bo‘limida chiqadi, bosilsa kattalashadi. Tavsiya etilgan o‘lcham: <b>1200×800 px (3:2)</b>. JPG, PNG yoki WebP, har biri 5 MB gacha.</p>
+    ${photos.length ? `<ol class="gallery-list">${photos.map((path, index) => {
+      const previewId = `preview-gallery-${index + 1}`;
+      return `<li class="gallery-item">
+        <div class="image-preview"><img id="${previewId}" src="${escapeHtml(path)}" alt="${index + 1}-surat"><span class="gallery-number">${index + 1}</span></div>
+        ${sizeNote(previewId, '1200x800', 'cover')}
+        <label class="checkbox"><input type="checkbox" name="remove_gallery" value="${escapeHtml(path)}"> O‘chirish</label>
+      </li>`;
+    }).join('')}</ol>` : ''}
+    ${left > 0 ? `<label class="file-button">${icon('upload')} <span>Surat qo‘shish</span>
+      <input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp" data-max="5242880" data-total="15728640" data-left="${left}">
+    </label>` : `<p class="fine-print"><b>${MAX_TOUR_PHOTOS} ta surat to‘ldi.</b> Yangisini qo‘shish uchun avval bittasini o‘chirib saqlang.</p>`}
+  </div>`;
+}
+
 export function adminTourForm({ tour, values, translations, error, counts, notice } = {}) {
   values ??= tour ?? {
     category: 'domestic', days: 1, published: true, price_mode: 'person', sort_order: 0,
@@ -144,6 +166,7 @@ export function adminTourForm({ tour, values, translations, error, counts, notic
           ${imageField({ name: 'photo', label: 'Kartochka rasmi', current: tour?.image, size: '1200×800 px (3:2)', min: '1200x800', fit: 'cover', hint: 'Katalog kartochkasi va slayder yonidagi kichik kartochkada ko‘rinadi.', category: values.category })}
           ${imageField({ name: 'background', label: 'Reklama / orqa fon rasmi', current: tour?.background, size: '2560×1160 px (keng), kamida 1920×870 px', min: '1920x870', fit: 'fill', hint: 'Bosh sahifa slayderida shu tur tanlanganda butun ekranni qoplaydi va tur sahifasining tepasida chiqadi. 16:9 rasm ham bo‘ladi, faqat tepa va pastidan biroz kesiladi. Asosiy narsani o‘rtaga joylang.', category: values.category })}
         </div>
+        ${tourGalleryField(tour)}
         <label class="checkbox"><input type="checkbox" name="illustration" ${checked(values.illustration)}> Rasm haqiqiy surat emas, illyustratsiya («Illyustratsiya» belgisi chiqadi)</label>
       </section>
 

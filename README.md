@@ -2,16 +2,17 @@
 
 Surxondaryo va xorijiy turpaketlar katalogi. Mijoz safar sanasi hamda kishilar sonini tanlaydi, bron so‘rovini yuboradi va kod orqali holatini tekshiradi. Admin turpaketlar, rasmlar, to‘lov rekvizitlari va bronlarni boshqaradi.
 
-[Unistay bronlash saytini ochish](https://unistay-turlar.sturdyfig15.chatgpt.site)
+Jonli sayt: **[unistay.uz](https://unistay.uz)**. U Cloudflare Workers’da ishlaydi va `cloudflare-migration` tarmog‘idan avtomatik yangilanadi.
 
 ## Boshqarish
 
-- `/admin` sahifasiga sayt egasining ChatGPT hisobi bilan kiring.
-- **Turpaketlar** bo‘limida paket qo‘shing, JPG, PNG yoki WebP rasm yuklang va kerakli paketlarni e’lon qiling.
+- [unistay.uz/admin](https://unistay.uz/admin) sahifasiga administrator emaili bilan kiring.
+- **Turpaketlar** bo‘limida paket qo‘shing yoki tahrirlang: matn, narx, kartochka rasmi, orqa fon rasmi va 8 tagacha qo‘shimcha surat. Yangi turpaket uchun kod yozish yoki GitHub’ga fayl yuklash shart emas.
+- **Bosh sahifa** bo‘limida bosh ekran va bo‘limlar rasmlari, yozuvlari hamda musiqani almashtiring.
 - **To‘lov sozlamalari** bo‘limida oluvchi nomi, hisob raqami va mijozga ko‘rsatmani saqlang. Faol paketlarda shu rekvizitlar chiqadi.
 - **Bronlar** bo‘limida so‘rovni ko‘ring, safarni tasdiqlang yoki bekor qiling. Pul tushganini tekshirgandan keyin to‘lov holatini belgilang.
 
-Boshlang‘ich katalogdagi marshrutlar, narxlar va rasmlar namunaviy. Namunaviy paketlar sinov bronini qabul qiladi va haqiqiy to‘lov rekvizitlarini ko‘rsatmaydi. Haqiqiy paket e’lon qilish uchun ma’lumotlarni tekshirib, turpaket sozlamasidagi **Namunaviy tur sifatida ko‘rsatish** belgisini olib tashlang.
+Boshlang‘ich katalogdagi marshrutlar, narxlar va rasmlar namunaviy. Namunaviy paketlar sinov bronini qabul qiladi va haqiqiy to‘lov rekvizitlarini ko‘rsatmaydi. Haqiqiy paket e’lon qilish uchun ma’lumotlarni tekshirib, turpaket sozlamasidagi **Namunaviy dastur** belgisini olib tashlang.
 
 ## Ishga tushirish
 
@@ -22,12 +23,14 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` Worker’ni yig‘adi va mahalliy D1 migratsiyalarini qo‘llaydi. Odatdagi manzil `http://127.0.0.1:4173`. Mahalliy ishga tushirish katalog va bron shaklini sinash uchun yetarli. Admin kirishi Sites tomonidan tekshirilgan ChatGPT sessiyasidan foydalanadi.
+`npm run dev` Worker’ni yig‘adi va mahalliy D1 migratsiyalarini qo‘llaydi. Odatdagi manzil `http://127.0.0.1:4173`. Mahalliy ishga tushirish katalog va bron shaklini sinash uchun yetarli. Mahalliy admin panelni sinash uchun `dist/server/.dev.vars` faylida `UNISTAY_ADMIN_EMAIL` qiymatini bering va so‘rovga `oai-authenticated-user-id` hamda shu email yozilgan `oai-authenticated-user-email` sarlavhalarini qo‘shing.
 
-Yig‘ilgan Worker `dist/server/index.js` da, D1 migratsiyalari `drizzle/` da. Hosting `DB` (D1) va `BUCKET` (R2) ulanishlarini hamda egasining elektron pochtasini saqlaydigan `UNISTAY_ADMIN_EMAIL` server qiymatini taqdim etadi. Admin identifikatsiyasi uchun ishonchli Sites dispatch qatlami `oai-authenticated-user-id` va `oai-authenticated-user-email` sarlavhalarini o‘zi biriktiradi. Boshqa hostingga ko‘chirishda o‘sha hosting uchun autentifikatsiya qatlamini moslang.
+Yig‘ilgan Worker `dist/server/index.js` da, D1 migratsiyalari `drizzle/` da. Cloudflare’da `DB` (D1) va `BUCKET` (R2) ulanadi, admin kirishini Cloudflare Access tekshiradi. Sozlash tartibi: [docs/cloudflare.md](docs/cloudflare.md).
 
 Sayt brauzerdan to‘lov kartasi ma’lumotlarini olmaydi. Bank o‘tkazmasini admin qo‘lda tekshiradi. GitHub repozitoriysi kodni saqlaydi, sayt esa serverda ishlaydigan Worker’ni talab qiladi.
 
-## Kodni GitHub’ga sinxronlash
+## O‘zgarishni saytga chiqarish
 
-ChatGPT Sites manba repozitoriysini ochgandan keyin `npm run git:sync` ni ishga tushiring. Shu ish nusxasidan `git push origin main` kodni Sites manbasiga va `Esfandiyorr/Unistay.uz` repozitoriysiga bir xil commit bilan yuboradi. Ikki repozitoriyda ham commit saqlanganini tekshirib, o‘sha commit asosida Sites’da yangi versiyani nashr qiling.
+1. O‘zgarishni `cloudflare-migration` asosidagi alohida tarmoqda qiling va mahalliy sinovdan o‘tkazing.
+2. Sayt egasi rozi bo‘lgach, uni `cloudflare-migration` tarmog‘iga qo‘shing. Cloudflare Workers Builds saytni o‘zi yig‘ib yangilaydi.
+3. GitHub’da shu commit yonidagi **Workers Builds: unistay-uz** tekshiruvi muvaffaqiyatli tugaganini ko‘ring.

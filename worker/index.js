@@ -14,6 +14,7 @@ import {
   homeMedia, homeMediaSlots, saveHomeMedia, saveSectionTexts, sectionTextLanguages, sectionTextLimits, sectionTexts, textKeys,
 } from './settings.js';
 import { priceModes } from './services.js';
+import { MAX_TOUR_PHOTOS, tourPhotos } from './photos.js';
 import {
   bookingResult, categoryNames, home, infoPage, lookupPage, placesCatalog, priceParts, statusNames, tourDetail,
 } from './views.js';
@@ -21,6 +22,8 @@ import {
 const MB = 1024 * 1024;
 const MAX_PHOTO = 5 * MB;
 const MAX_AUDIO = 16 * MB;
+// All pictures added to a tour's gallery in one go.
+const MAX_GALLERY = 15 * MB;
 const MAX_FORM = 48 * 1024;
 const PER_PAGE = 25;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -303,7 +306,7 @@ async function homePage(db, url, language, contactState, status = 200) {
   const requested = url.searchParams.get('tur');
   const category = inEnum(categoryNames, requested) ? requested : 'domestic';
   const [rows, media, texts] = await Promise.all([
-    list(db.prepare("SELECT * FROM tours WHERE published = 1 ORDER BY sort_order, (id = 'termiz-shahar') DESC, created_at DESC")),
+    list(db.prepare('SELECT * FROM tours WHERE published = 1 ORDER BY sort_order, created_at DESC')),
     homeMedia(db),
     sectionTexts(db),
   ]);
@@ -420,7 +423,15 @@ async function saveTour(env, id, form) {
   else if (!inRange(values.price, 1000, 1000000000)) return invalid('Narx 1 000 dan 1 000 000 000 so‘mgacha bo‘lishi kerak.');
   if (!inRange(values.sort_order, 0, 9999)) return invalid('Tartib raqami 0 dan 9999 gacha bo‘lishi kerak.');
 
-  // Check both files before storing either.
+  const photos = tourPhotos(tour);
+  const removed = form.getAll('remove_gallery').map(String);
+  const kept = photos.filter((path) => !removed.includes(path));
+  const newPhotos = form.getAll('gallery').filter(hasFile);
+  if (kept.length + newPhotos.length > MAX_TOUR_PHOTOS) {
+    return invalid(`Qo‘shimcha suratlar: ko‘pi bilan ${MAX_TOUR_PHOTOS} ta. Hozir ${kept.length} ta bor.`);
+  }
+
+  // Check every file before storing any.
   const uploads = {};
   for (const name of ['photo', 'background']) {
     const file = form.get(name);
@@ -429,17 +440,26 @@ async function saveTour(env, id, form) {
     if (upload.error) return invalid(`${name === 'photo' ? 'Kartochka rasmi' : 'Reklama rasmi'}: ${upload.error}`);
     uploads[name] = upload;
   }
+  const galleryUploads = [];
+  for (const file of newPhotos) {
+    const upload = await readUpload(file);
+    if (upload.error) return invalid(`Qo‘shimcha suratlar (${file.name}): ${upload.error}`);
+    galleryUploads.push(upload);
+  }
   const image = uploads.photo ? await storeUpload(env, uploads.photo) : form.has('remove_photo') ? '' : tour?.image ?? '';
   const background = uploads.background ? await storeUpload(env, uploads.background)
     : form.has('remove_background') ? '' : tour?.background ?? '';
+
+  const gallery = [...kept];
+  for (const upload of galleryUploads) gallery.push(await storeUpload(env, upload));
 
   const fields = [
     values.title, values.category, values.location, Number(values.days), Number(values.price), values.price_mode,
     values.audience, values.summary, values.itinerary, values.included, values.excluded, image, background,
     Number(values.illustration), Number(values.sample), Number(values.published), Number(values.featured),
-    Number(values.sort_order), JSON.stringify(translations),
+    Number(values.sort_order), JSON.stringify(translations), JSON.stringify(gallery),
   ];
-  const columns = 'title, category, location, days, price, price_mode, audience, summary, itinerary, included, excluded, image, background, illustration, sample, published, featured, sort_order, translations';
+  const columns = 'title, category, location, days, price, price_mode, audience, summary, itinerary, included, excluded, image, background, illustration, sample, published, featured, sort_order, translations, gallery';
   let tourId = id;
   if (isNew) {
     tourId = crypto.randomUUID();
@@ -448,7 +468,8 @@ async function saveTour(env, id, form) {
   } else {
     await db.prepare(`UPDATE tours SET ${columns.split(', ').map((column) => `${column} = ?`).join(', ')} WHERE id = ?`)
       .bind(...fields, id).run();
-    await removeMedia(env, ...[tour.image !== image && tour.image, tour.background !== background && tour.background]);
+    await removeMedia(env, ...[tour.image !== image && tour.image, tour.background !== background && tour.background,
+      ...photos.filter((path) => !kept.includes(path))]);
   }
   return redirect(`/admin/turlar/${tourId}?saqlandi=1`);
 }
@@ -624,7 +645,7 @@ async function adminRoute(env, url, form) {
     return html(adminMessages(messages.slice(0, PER_PAGE), { page, hasNext: messages.length > PER_PAGE, notice, counts }));
   }
   const [tours, counts, featured] = await Promise.all([
-    list(db.prepare("SELECT * FROM tours ORDER BY sort_order, (id = 'termiz-shahar') DESC, created_at DESC")),
+    list(db.prepare('SELECT * FROM tours ORDER BY sort_order, created_at DESC')),
     adminCounts(db),
     featuredCount(db),
   ]);
@@ -633,7 +654,7 @@ async function adminRoute(env, url, form) {
 
 // Largest body each form may send.
 function bodyLimit(path) {
-  if (path.startsWith('/admin/turlar/')) return 2 * MAX_PHOTO + MAX_FORM;
+  if (path.startsWith('/admin/turlar/')) return 2 * MAX_PHOTO + MAX_GALLERY + MAX_FORM;
   if (path.startsWith('/admin/bosh/')) return MAX_AUDIO + MAX_FORM;
   return MAX_FORM;
 }

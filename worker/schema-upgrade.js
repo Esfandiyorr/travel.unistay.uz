@@ -1,4 +1,5 @@
 import modernCatalog from '../drizzle/0005_modern_catalog.sql';
+import tourGallery from '../drizzle/0006_tour_gallery.sql';
 
 // Cloudflare Workers Builds deploys new code but does not run D1 migrations. So that a
 // deploy needs no manual step, the Worker brings an older database up to date itself
@@ -6,6 +7,7 @@ import modernCatalog from '../drizzle/0005_modern_catalog.sql';
 // table; a database that already has the column is left alone.
 const upgrades = [
   { name: '0005_modern_catalog.sql', table: 'tours', column: 'background', sql: modernCatalog },
+  { name: '0006_tour_gallery.sql', table: 'tours', column: 'gallery', sql: tourGallery },
 ];
 
 let ready;

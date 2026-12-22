@@ -17,6 +17,8 @@ export const tours = sqliteTable('tours', {
   excluded: text().notNull().default(''),
   image: text().notNull(),
   background: text().notNull().default(''),
+  // JSON list of up to 8 pictures shown on the tour page.
+  gallery: text().notNull().default('[]'),
   // The admin marks pictures made with an image generator; the site labels them «Illyustratsiya».
   illustration: integer({ mode: 'boolean' }).notNull().default(false),
   translations: text(),

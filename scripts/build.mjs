@@ -1,8 +1,7 @@
-import { mkdir, readFile, readdir, writeFile, cp, rm } from 'node:fs/promises';
+import { readFile, readdir, writeFile, cp, rm } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { build } from 'esbuild';
 
-const manifest = JSON.parse(await readFile('.openai/hosting.json', 'utf8'));
 const types = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -61,8 +60,6 @@ await build({
   }],
 });
 
-await mkdir('dist/.openai', { recursive: true });
-await writeFile('dist/.openai/hosting.json', JSON.stringify(manifest, null, 2) + '\n');
 // Start clean so a migration file removed from drizzle/ is not left behind in dist/.
 await rm('dist/drizzle', { recursive: true, force: true });
 await cp('drizzle', 'dist/drizzle', { recursive: true });

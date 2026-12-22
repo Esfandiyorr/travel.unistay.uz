@@ -462,6 +462,38 @@ for (const note of $$('[data-size-for]')) {
   new MutationObserver(update).observe(image, { attributes: true, attributeFilter: ['src', 'hidden'] });
   if (image.complete) update();
 }
+// ---------- Tour pictures: one picture whole, over the page ----------
+const photoViewer = $('[data-photo-viewer]');
+if (photoViewer?.showModal) {
+  const links = [...$$('[data-photos] a')];
+  const picture = photoViewer.querySelector('img');
+  const caption = photoViewer.querySelector('p');
+  let current = 0;
+  const show = (index) => {
+    current = (index + links.length) % links.length;
+    picture.src = links[current].href;
+    picture.alt = links[current].querySelector('img').alt;
+    caption.textContent = links[current].dataset.caption;
+  };
+  links.forEach((link, index) => link.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    show(index);
+    photoViewer.showModal();
+  }));
+  for (const button of photoViewer.querySelectorAll('[data-step]')) {
+    button.hidden = links.length < 2;
+    button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+  }
+  photoViewer.addEventListener('click', (event) => {
+    if (event.target === picture || event.target === photoViewer || event.target.closest('[data-close]')) photoViewer.close();
+  });
+  photoViewer.addEventListener('keydown', (event) => {
+    if (links.length < 2) return;
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+}
 // ---------- Several pictures at once ----------
 for (const input of $$('input[type=file][multiple]')) {
   const label = input.closest('label')?.querySelector('span');

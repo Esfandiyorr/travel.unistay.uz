@@ -95,6 +95,12 @@ const entries = {
     'Preis und Programm richten sich nach Teilnehmerzahl und Termin. Rufen Sie an oder schreiben Sie uns.',
   ],
   'Xabar yozish': ['Send a message', 'Nachricht schreiben'],
+  Suratlar: ['Photos', 'Fotos'],
+  Oldingi: ['Previous', 'Zurück'],
+  Keyingi: ['Next', 'Weiter'],
+  Yopish: ['Close', 'Schließen'],
+  'Surat mualliflari': ['Photo credits', 'Bildnachweise'],
+  'Suratlar o‘lchamga moslab qirqilgan.': ['Photos were cropped to fit.', 'Fotos wurden zugeschnitten.'],
   'Guruh bilan bormoqchimisiz?': ['Travelling as a group?', 'Reisen Sie als Gruppe?'],
   'Qo‘ng‘iroq qiling: sana, narx va dasturni birga kelishamiz.': [
     'Call us and we will agree on the dates, price and program together.',
