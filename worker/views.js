@@ -520,6 +520,10 @@ export function tourDetail(tour, {
     </section>
     <div class="wrap tour-layout">
       <article class="tour-main">
+        ${tour.id === 'termiz-shahar' && tour.sample ? `<figure class="city-gallery">
+          ${['arxeologiya', 'madaniyat', 'savdo'].map(name => `<img src="/assets/termiz-${name}.webp" width="768" height="512" alt="" loading="lazy">`).join('')}
+          <figcaption>${t('Illyustratsiya')}</figcaption>
+        </figure>` : ''}
         <p class="tour-summary">${escapeHtml(tour.summary)}</p>
         <div class="share-row">
           <a class="button button--telegram" href="${escapeHtml(shareUrl)}" target="_blank" rel="noopener" data-telegram-share>${icon('telegram')} ${t('Telegramda ulashish')}</a>

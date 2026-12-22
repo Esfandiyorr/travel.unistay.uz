@@ -303,7 +303,7 @@ async function homePage(db, url, language, contactState, status = 200) {
   const requested = url.searchParams.get('tur');
   const category = inEnum(categoryNames, requested) ? requested : 'domestic';
   const [rows, media, texts] = await Promise.all([
-    list(db.prepare('SELECT * FROM tours WHERE published = 1 ORDER BY sort_order, created_at DESC')),
+    list(db.prepare("SELECT * FROM tours WHERE published = 1 ORDER BY sort_order, (id = 'termiz-shahar') DESC, created_at DESC")),
     homeMedia(db),
     sectionTexts(db),
   ]);
@@ -624,7 +624,7 @@ async function adminRoute(env, url, form) {
     return html(adminMessages(messages.slice(0, PER_PAGE), { page, hasNext: messages.length > PER_PAGE, notice, counts }));
   }
   const [tours, counts, featured] = await Promise.all([
-    list(db.prepare('SELECT * FROM tours ORDER BY sort_order, created_at DESC')),
+    list(db.prepare("SELECT * FROM tours ORDER BY sort_order, (id = 'termiz-shahar') DESC, created_at DESC")),
     adminCounts(db),
     featuredCount(db),
   ]);
