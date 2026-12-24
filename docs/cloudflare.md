@@ -35,7 +35,7 @@ subdomenini Worker’ga ulang va Access ilovasiga shu subdomenning admin
 yo‘llarini ham kiriting.
 
 GitHub’dan avtomatik deploy sozlanganda Cloudflare Workers Builds’da
-`Esfandiyorr/Unistay.uz` repozitoriysining `cloudflare-migration` tarmog‘ini tanlang.
+`Esfandiyorr/travel.unistay.uz` repozitoriysining `cloudflare-migration` tarmog‘ini tanlang.
 Build o‘zgaruvchilarida `UNISTAY_D1_DATABASE_ID` qiymatini belgilang,
 build buyrug‘i uchun `npm run build:cloudflare`, deploy uchun esa
 `npx wrangler deploy --config dist/server/wrangler.cloudflare.json` ishlating.

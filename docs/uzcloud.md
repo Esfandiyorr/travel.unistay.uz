@@ -15,7 +15,7 @@ Sayt talabalar platformasi (`unistay.uz`) turgan serverda, alohida konteynerda i
 
 ```sh
 cd /root/unistay && git pull
-cd deploy/uzcloud && docker compose up -d --force-recreate caddy
+cd deploy/uzcloud && docker compose up -d --no-deps --force-recreate caddy
 ```
 
 **2. DNS.** Cloudflare’da `unistay.uz` domeniga yangi yozuv qo‘shing: turi `A`, nomi `travel`, qiymati — `unistay.uz` ning `A` yozuvidagi IP manzil, proksi o‘chiq (DNS only). Mavjud yozuvlarga tegmang.
@@ -23,7 +23,7 @@ cd deploy/uzcloud && docker compose up -d --force-recreate caddy
 **3. Saytni ishga tushirish.** Serverda:
 
 ```sh
-cd /root && git clone https://github.com/Esfandiyorr/Unistay.uz.git turfirma
+cd /root && git clone https://github.com/Esfandiyorr/travel.unistay.uz.git turfirma
 cd turfirma/deploy/uzcloud
 docker compose up -d --build
 docker compose exec turfirma node parol.mjs
