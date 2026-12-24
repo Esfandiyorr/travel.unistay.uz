@@ -1,7 +1,22 @@
-// docker compose exec turfirma node parol.mjs
-import { MIN_PASSWORD, savePassword } from './auth.js';
+// The admin's password, set on the server:
+//   docker compose exec turfirma node parol.mjs
+// When the phone and the recovery codes are both lost:
+//   docker compose exec turfirma node parol.mjs --reset-mfa
+import { Account, MIN_PASSWORD } from './account.js';
 import { paths } from './config.js';
 import { openPrompt } from './prompt.js';
+
+const account = new Account(paths.password);
+
+if (process.argv.includes('--reset-mfa')) {
+  if (!(await account.read())?.hash) {
+    console.error('Avval admin parolini o‘rnating.');
+    process.exit(1);
+  }
+  await account.reset();
+  console.log('Ikki bosqichli kirish o‘chirildi, hamma qurilmadan chiqildi. Parol bilan kiring va ilovani qayta sozlang.');
+  process.exit(0);
+}
 
 const prompt = openPrompt();
 const password = await prompt.ask(`Yangi admin parol (kamida ${MIN_PASSWORD} belgi, yozganda ko‘rinmaydi): `);
@@ -14,5 +29,5 @@ if (password !== await prompt.ask('Parolni yana bir marta yozing: ')) {
   process.exit(1);
 }
 prompt.close();
-await savePassword(paths.password, password);
+await account.setPassword(password);
 console.log('Parol saqlandi. Avval kirganlar qaytadan kiradi.');

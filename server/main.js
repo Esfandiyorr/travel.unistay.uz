@@ -24,6 +24,7 @@ database.migrate();
 const env = { DB: database, BUCKET: new FileBucket(paths.media), UNISTAY_ADMIN_EMAIL: ADMIN };
 const auth = new AdminAuth(paths.password, origin);
 adminTools.signOut = '/admin/chiqish';
+adminTools.security = '/admin/himoya';
 
 // Ends the request when the body is larger than the page it is sent to accepts.
 async function* limited(stream, limit) {
@@ -71,7 +72,8 @@ async function answer(message) {
 const server = createServer(async (message, response) => {
   try {
     const result = await answer(message);
-    response.writeHead(result.status, Object.fromEntries(result.headers));
+    const cookies = result.headers.getSetCookie();
+    response.writeHead(result.status, { ...Object.fromEntries(result.headers), ...(cookies.length && { 'set-cookie': cookies }) });
     if (result.body && message.method !== 'HEAD') await pipeline(Readable.fromWeb(result.body), response);
     else response.end();
   } catch (error) {

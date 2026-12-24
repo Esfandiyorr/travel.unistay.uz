@@ -21,6 +21,7 @@
     "wrangler": "4.92.0"
   },
   "dependencies": {
-    "jose": "6.2.18"
+    "jose": "6.2.18",
+    "qrcode-generator": "2.0.4"
   }
 }

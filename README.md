@@ -8,7 +8,7 @@ Jonli sayt: **[travel.unistay.uz](https://travel.unistay.uz)**. U UzCloud server
 
 ## Boshqarish
 
-- [travel.unistay.uz/admin](https://travel.unistay.uz/admin) sahifasiga admin paroli bilan kiring.
+- [travel.unistay.uz/admin](https://travel.unistay.uz/admin) sahifasiga admin paroli va telefondagi autentifikator ilova kodi bilan kiring ([docs/uzcloud.md](docs/uzcloud.md), «Ikki bosqichli kirish»).
 - **Turpaketlar** bo‘limida paket qo‘shing yoki tahrirlang: matn, narx, kartochka rasmi, orqa fon rasmi va 8 tagacha qo‘shimcha surat. Yangi turpaket uchun kod yozish yoki GitHub’ga fayl yuklash shart emas.
 - **Bosh sahifa** bo‘limida bosh ekran va bo‘limlar rasmlari, yozuvlari hamda musiqani almashtiring.
 - **To‘lov** bo‘limida oluvchi nomi, hisob raqami va mijozga ko‘rsatmani saqlang. Faol paketlarda shu rekvizitlar chiqadi.

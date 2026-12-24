@@ -6,7 +6,7 @@ import { priceModes } from './services.js';
 import { MAX_TOUR_PHOTOS, tourPhotos } from './photos.js';
 import { tourTextLimits, translatedTourFields } from './tour-text.js';
 import {
-  alert, categoryIcons, categoryNames, escapeHtml, icon, layout, money, readableDate, statusNames, textDefaults,
+  adminTools, alert, categoryIcons, categoryNames, escapeHtml, icon, layout, money, readableDate, statusNames, textDefaults,
 } from './views.js';
 
 const sections = {
@@ -41,6 +41,7 @@ function adminShell(title, active, body, { notice, error, counts = {}, action = 
             ${icon(section.icon)}<span>${section.label}</span>${count ? `<b class="nav-count" aria-label="${count} ta yangi">${count}</b>` : ''}
           </a>`;
         }).join('')}
+        ${adminTools.security ? `<a href="${adminTools.security}">${icon('shield')}<span>Kirish himoyasi</span></a>` : ''}
       </nav>
       <section class="admin-page">
         <div class="admin-head">

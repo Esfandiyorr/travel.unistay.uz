@@ -1,6 +1,6 @@
 # Turfirma sayti UzCloud serverida
 
-Sayt 2026-yil 24-dekabrdan beri shu serverda ishlaydi: <https://travel.unistay.uz>, admin panel — <https://travel.unistay.uz/admin> (parol bilan).
+Sayt 2026-yil 24-dekabrdan beri shu serverda ishlaydi: <https://travel.unistay.uz>, admin panel — <https://travel.unistay.uz/admin> (parol va telefondagi kod bilan).
 
 Server talabalar platformasi (`unistay.uz`) bilan bitta, lekin turfirma alohida konteynerda turadi va platformaning bazasi hamda fayllariga ulanmaydi. HTTPS’ni platformaning Caddy xizmati beradi.
 
@@ -12,7 +12,7 @@ Server talabalar platformasi (`unistay.uz`) bilan bitta, lekin turfirma alohida 
 | Baza (turpaketlar, bronlar, xabarlar, matnlar) | `/data/turfirma.sqlite` |
 | Rasm va musiqa | `/data/rasmlar` |
 | Kunlik zaxira (oxirgi 14 kun, faqat baza) | `/data/zaxira` |
-| Admin paroli (faqat xeshi) | `/data/admin.json` |
+| Admin paroli va zaxira kodlar (faqat xeshi), autentifikator kaliti | `/data/admin.json` |
 | HTTPS sozlamasi | platforma repozitoriysi, `deploy/uzcloud/Caddyfile` |
 
 ## Kundalik buyruqlar
@@ -26,10 +26,22 @@ Hammasi `/root/turfirma/deploy/uzcloud` papkasida bajariladi.
 | Jurnal | `docker compose logs --tail 50` |
 | Qayta ishga tushirish | `docker compose restart` |
 | Admin parolini almashtirish | `docker compose exec turfirma node parol.mjs` |
+| Telefon ham, zaxira kodlar ham yo‘qolganda | `docker compose exec turfirma node parol.mjs --reset-mfa` |
 
 `main` tarmog‘iga chiqqan kod o‘zi ishga tushmaydi: birinchi buyruqni serverda berish kerak. Yarim daqiqadan keyin `docker compose ps` da `healthy` yozuvi chiqishi kerak.
 
 > **Hech qachon** `docker compose down -v` buyrug‘ini bermang: `-v` baza va rasmlarni o‘chiradi.
+
+### Ikki bosqichli kirish
+
+Platformadagi kabi: paroldan keyin autentifikator ilova (Google Authenticator, Microsoft Authenticator, Aegis) bergan 6 xonali kod so‘raladi. U majburiy: sozlanmaguncha admin panel ochilmaydi.
+
+- **Birinchi kirishda** QR kod chiqadi. Uni ilovada skanerlab, kodni yozing. Keyin 10 ta zaxira kod bir marta ko‘rsatiladi, ularni yozib oling.
+- **Telefon yo‘qolsa,** kod o‘rniga zaxira kodlardan birini yozing. Har biri bir marta ishlaydi.
+- **Yangi telefon yoki yangi zaxira kodlar:** admin panel → **Kirish himoyasi**.
+- **Hammasi yo‘qolsa,** serverda `--reset-mfa` buyrug‘ini bering. Parol o‘zgarmaydi, keyingi kirishda ilova qayta sozlanadi.
+
+Bir marta kirilgach, 7 kun davomida qayta so‘ralmaydi. Telefonda vaqt avtomatik sozlangan bo‘lishi kerak, aks holda kod mos kelmaydi.
 
 ### Oldingi versiyaga qaytish
 
@@ -57,7 +69,7 @@ docker compose exec turfirma node -e "const f='/data/zaxira/qolda-'+Date.now()+'
 docker compose stop && docker compose cp turfirma:/data /root/turfirma-nusxa-$(date +%F) ; docker compose start
 ```
 
-Papkani vaqti-vaqti bilan boshqa kompyuterga ko‘chiring. Unda mijozlarning ismi va telefoni bor: GitHub’ga yoki chatga yuklamang.
+Papkani vaqti-vaqti bilan boshqa kompyuterga ko‘chiring. Unda mijozlarning ismi va telefoni hamda admin kirish kaliti bor: GitHub’ga yoki chatga yuklamang.
 
 ## Boshqa serverga o‘rnatish
 

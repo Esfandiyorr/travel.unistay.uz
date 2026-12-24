@@ -505,6 +505,14 @@ a.contact-card:hover { background: rgb(255 255 255 / 13%); }
 .result-card h1 { font: 400 2.2rem/1.1 var(--serif); color: var(--green); }
 .result-card > p { color: var(--muted); }
 .login-form { display: grid; gap: 14px; text-align: left; }
+.code-input { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.12em; text-align: center; }
+.mfa-steps { display: grid; gap: 16px; margin: 0; padding-left: 22px; text-align: left; }
+.mfa-steps li > * + * { margin-top: 12px; }
+.mfa-steps li > .fine-print { display: block; }
+.mfa-qr { display: block; width: min(100%, 220px); height: auto; margin: 14px auto 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; fill: #000; }
+.mfa-key { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.mfa-key code { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.recovery-codes { margin: 0; padding: 18px; border-radius: 14px; background: var(--green-soft); color: var(--green); font: 700 1.1rem/1.8 ui-monospace, Menlo, Consolas, monospace; columns: 2; text-align: center; }
 .result-icon { justify-self: center; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--green-soft); color: var(--green-3); }
 .result-icon .icon { width: 30px; height: 30px; }
 .booking-receipt { display: grid; gap: 12px; padding: 18px; border-radius: 16px; background: var(--paper); text-align: left; }

@@ -24,7 +24,7 @@ export const categoryCopy = {
 };
 export const statusNames = { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', cancelled: 'Bekor qilingan' };
 const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const ASSET_VERSION = 'unistay-9';
+const ASSET_VERSION = 'unistay-10';
 
 export const readableDate = (value, language) => {
   const [year, month, day] = value.split('-');
@@ -64,8 +64,9 @@ function brand(language, { light = true } = {}) {
 
 const terduLogo = (language, size = 46) => `<img class="terdu-logo" src="/assets/terdu-logo.png" alt="${translate(language, 'Termiz davlat universiteti')}" width="${size}" height="${size}">`;
 
-// Set by hosts with their own admin sign-in (server/main.js): where the sign-out button posts.
-export const adminTools = { signOut: '' };
+// Set by hosts with their own admin sign-in (server/main.js): where the sign-out button posts
+// and the page of the sign-in settings.
+export const adminTools = { signOut: '', security: '' };
 
 export function layout(title, body, {
   description, admin = false, language = 'uz', current = '/', languageChoices = languages, home = false, bodyClass = '',
