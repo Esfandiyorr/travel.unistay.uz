@@ -6,4 +6,14 @@ export const contact = {
   hours: '08:00–17:00',
 };
 
+// The company behind the site. The tourism law asks a tour operator to show its licence, postal
+// address and responsible person on its website.
+export const company = {
+  name: 'Smart Tourism Hospitality Lap',
+  licence: 'L-4180722963970',
+  address: 'Termiz shahri, Barkamol avlod ko‘chasi, 43',
+  street: 'Barkamol avlod ko‘chasi, 43',
+  director: 'Sayfiddinov Isfandiyor',
+};
+
 export const messageLimits = { name: 100, reply: 120, message: 2000 };

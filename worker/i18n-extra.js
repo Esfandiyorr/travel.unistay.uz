@@ -15,6 +15,11 @@ const entries = {
   'Termiz davlat universiteti qoshidagi turfirma.': ['The travel agency of Termez State University.', 'Das Reisebüro der Staatlichen Universität Termiz.'],
   'Termiz davlat universiteti': ['Termez State University', 'Staatliche Universität Termiz'],
   'Qabul vaqti': ['Office hours', 'Sprechzeiten'],
+  Manzil: ['Address', 'Adresse'],
+  'Termiz shahri, Barkamol avlod ko‘chasi, 43': ['43 Barkamol Avlod Street, Termez, Uzbekistan', 'Barkamol-Avlod-Straße 43, Termiz, Usbekistan'],
+  'Firma nomi': ['Company', 'Unternehmen'],
+  'Turoperator litsenziyasi': ['Tour operator licence', 'Reiseveranstalterlizenz'],
+  'Direktor, mas’ul mutaxassis': ['Director, responsible person', 'Direktor, verantwortliche Person'],
   'Admin panel': ['Admin panel', 'Verwaltung'],
   'Kimlar uchun': ['For', 'Für'],
   slayd: ['slide', 'Folie'],
@@ -130,6 +135,8 @@ const russian = {
   'Termiz davlat universiteti qoshidagi turfirma.': 'Турфирма при Термезском государственном университете.',
   'Termiz davlat universiteti': 'Термезский государственный университет',
   'Qabul vaqti': 'Часы работы',
+  'Termiz shahri, Barkamol avlod ko‘chasi, 43': 'г. Термез, ул. Баркамол Авлод, 43',
+  'Turoperator litsenziyasi': 'Лицензия туроператора',
 };
 
 export const extraMessages = {

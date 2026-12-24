@@ -1,6 +1,6 @@
 // What search engines read: the address and languages of a page, facts about the agency, and
 // the lists in robots.txt and sitemap.xml.
-import { contact } from './contact.js';
+import { company, contact } from './contact.js';
 import { languages, localizedPath, placesLanguages } from './i18n.js';
 import { escapeHtml } from './ui.js';
 
@@ -32,11 +32,13 @@ export function agencyData() {
     {
       '@type': 'TravelAgency',
       name: brandName,
+      legalName: company.name,
       url: home,
       logo: `${site.origin}/assets/unistay-logo.png`,
       image: `${site.origin}/assets/unistay-logo.png`,
       telephone: contact.phone,
-      address: { '@type': 'PostalAddress', addressLocality: 'Termiz', addressRegion: 'Surxondaryo', addressCountry: 'UZ' },
+      address: { '@type': 'PostalAddress', streetAddress: company.street, addressLocality: 'Termiz', addressRegion: 'Surxondaryo', addressCountry: 'UZ' },
+      identifier: { '@type': 'PropertyValue', name: 'Turoperator litsenziyasi', value: company.licence },
       parentOrganization: { '@type': 'CollegeOrUniversity', name: 'Termiz davlat universiteti' },
     },
   ];

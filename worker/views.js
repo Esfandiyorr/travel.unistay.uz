@@ -1,6 +1,6 @@
 import { duration, languages, localizedPath, placesLanguages, translate } from './i18n.js';
 import { placeGroups } from './places.js';
-import { contact, messageLimits } from './contact.js';
+import { company, contact, messageLimits } from './contact.js';
 import { alert, currency, escapeHtml, icon, money } from './ui.js';
 import { textLines } from './services.js';
 import { agencyData, brandName, breadcrumbData, searchTags } from './search.js';
@@ -25,7 +25,7 @@ export const categoryCopy = {
 };
 export const statusNames = { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', cancelled: 'Bekor qilingan' };
 const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const ASSET_VERSION = 'unistay-10';
+const ASSET_VERSION = 'unistay-11';
 
 export const readableDate = (value, language) => {
   const [year, month, day] = value.split('-');
@@ -123,6 +123,7 @@ export function layout(title, body, {
         <a href="${contact.phoneHref}">${icon('phone')} ${contact.phone}</a>
         <a href="mailto:${contact.email}">${icon('mail')} ${contact.email}</a>
         <span>${icon('clock')} ${t('Qabul vaqti')}: ${contact.hours}</span>
+        <span>${icon('pin')} ${t(company.address)}</span>
       </address>
       <nav class="footer-links" aria-label="${t('Quyi menyu')}">
         <a href="${href('/joylar')}">${t('Turistik joylar')}</a>
@@ -130,7 +131,7 @@ export function layout(title, body, {
       </nav>
       <div class="footer-terdu">${terduLogo(language, 72)}</div>
     </div>
-    <p class="wrap footer-copy">© ${new Date().getUTCFullYear()} ${brandName} · Powered by TerDU</p>
+    <p class="wrap footer-copy">© ${new Date().getUTCFullYear()} ${brandName} · Powered by TerDU<br>${company.name} · ${t('Turoperator litsenziyasi')}: ${company.licence}</p>
   </footer>
 </body>
 </html>`;
@@ -375,7 +376,13 @@ function contactSection(language, { sent = false, values = {}, error } = {}) {
           <a class="contact-card" href="${contact.phoneHref}">${icon('phone')}<span><small>${t('Telefon')}</small><strong>${contact.phone}</strong></span></a>
           <a class="contact-card" href="mailto:${contact.email}?subject=UniStay">${icon('mail')}<span><small>${t('Email')}</small><strong>${contact.email}</strong></span></a>
           <div class="contact-card">${icon('clock')}<span><small>${t('Qabul vaqti')}</small><strong>${contact.hours}</strong></span></div>
+          <div class="contact-card">${icon('pin')}<span><small>${t('Manzil')}</small><strong>${t(company.address)}</strong></span></div>
         </div>
+        <dl class="company-facts">
+          <div><dt>${t('Firma nomi')}</dt><dd>${company.name}</dd></div>
+          <div><dt>${t('Turoperator litsenziyasi')}</dt><dd>${company.licence}</dd></div>
+          <div><dt>${t('Direktor, mas’ul mutaxassis')}</dt><dd>${company.director}</dd></div>
+        </dl>
       </div>
       <div class="form-card">
         <h3>${icon('message')} ${t('Xabar yuborish')}</h3>

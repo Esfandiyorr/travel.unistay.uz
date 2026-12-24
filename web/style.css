@@ -348,6 +348,10 @@ a.contact-card:hover { background: rgb(255 255 255 / 13%); }
 .contact-card span { display: grid; min-width: 0; }
 .contact-card small { opacity: 0.7; font-size: 0.8rem; }
 .contact-card strong { overflow-wrap: anywhere; }
+.company-facts { display: grid; gap: 8px; margin: 0; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 14%); font-size: 0.94rem; }
+.company-facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.company-facts dt { opacity: 0.7; }
+.company-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .form-card { display: grid; gap: 16px; align-content: start; padding: 24px; border-radius: var(--radius); background: var(--white); color: var(--ink); box-shadow: var(--shadow); }
 .form-card h3 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; color: var(--green); }
 .form-card h3 .icon { color: var(--orange); }
@@ -628,7 +632,6 @@ a.contact-card:hover { background: rgb(255 255 255 / 13%); }
 @media (min-width: 600px) {
   .form-grid { grid-template-columns: 1fr 1fr; }
   .contact-cards { grid-template-columns: 1fr 1fr; }
-  .contact-cards .contact-card:last-child { grid-column: span 2; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .admin-tour-list li { grid-template-columns: 96px 1fr auto auto; }
   .admin-tour-list .inline-tags, .admin-tour-list .button { grid-column: auto; }
