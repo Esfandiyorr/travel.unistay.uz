@@ -1,6 +1,6 @@
 # Unistay source and publication
 
-The live site is https://unistay.uz. It runs on Cloudflare Workers (Worker `unistay-uz`), and Cloudflare Workers Builds deploys every push to the `cloudflare-migration` branch of `Esfandiyorr/Unistay.uz`. The earlier ChatGPT Sites copy is retired: do not edit, publish or link to it.
+This is the travel agency site. Since 2026-12-23 https://unistay.uz serves a different project, the student platform. The travel site is moving to https://travel.unistay.uz on the owner's UzCloud server (`docs/uzcloud.md`, `server/`, `deploy/uzcloud/`). Until the move is finished it runs on Cloudflare Workers (Worker `unistay-uz`), and Cloudflare Workers Builds deploys every push to the `cloudflare-migration` branch of `Esfandiyorr/Unistay.uz`. The earlier ChatGPT Sites copy is retired: do not edit, publish or link to it.
 
 1. Start from the latest `cloudflare-migration` and work on a separate branch. Merge divergent changes without rewriting history.
 2. Tours, pictures, texts and music are edited in the admin panel (`/admin`) and stored in the live database. Change code only for what the admin panel cannot do.

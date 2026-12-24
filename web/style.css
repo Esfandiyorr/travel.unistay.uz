@@ -504,6 +504,7 @@ a.contact-card:hover { background: rgb(255 255 255 / 13%); }
 .result-card { display: grid; gap: 16px; justify-items: stretch; padding: 30px 24px; border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow); text-align: center; }
 .result-card h1 { font: 400 2.2rem/1.1 var(--serif); color: var(--green); }
 .result-card > p { color: var(--muted); }
+.login-form { display: grid; gap: 14px; text-align: left; }
 .result-icon { justify-self: center; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--green-soft); color: var(--green-3); }
 .result-icon .icon { width: 30px; height: 30px; }
 .booking-receipt { display: grid; gap: 12px; padding: 18px; border-radius: 16px; background: var(--paper); text-align: left; }
@@ -612,6 +613,8 @@ a.contact-card:hover { background: rgb(255 255 255 / 13%); }
 /* ---------- Larger screens ---------- */
 @media (max-width: 599px) {
   .card-image { aspect-ratio: 16 / 10; }
+  .header-tools .button--glass { padding: 11px; }
+  .header-tools .button--glass span { display: none; }
 }
 
 @media (min-width: 600px) {

@@ -1,0 +1,33 @@
+# UniStay turfirma sayti UzCloud serverida, talabalar platformasi (loyiha nomi `unistay`) yonida.
+# O‘z porti yo‘q: tashqaridan faqat platformaning Caddy xizmati orqali ochiladi
+# (Caddyfile.travel). Ma’lumot `turfirma_data` hajmida. Yo‘riqnoma: docs/uzcloud.md
+name: turfirma
+
+services:
+  turfirma:
+    image: turfirma-sayt:local
+    build:
+      context: ../..
+      dockerfile: deploy/uzcloud/Dockerfile
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      UNISTAY_PUBLIC_URL: ${TURFIRMA_URL:-https://travel.unistay.uz}
+    volumes:
+      - data:/data
+    # Platformaga joy qolishi uchun chegara.
+    mem_limit: 512m
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    logging:
+      options: { max-size: 10m, max-file: '3' }
+    networks: [platform]
+
+volumes:
+  data:
+
+networks:
+  # Platformaning Caddy xizmati turgan tarmoq. Baza turgan ichki tarmoqqa ulanmaydi.
+  platform:
+    name: unistay_edge
+    external: true

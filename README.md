@@ -2,11 +2,11 @@
 
 Surxondaryo va xorijiy turpaketlar katalogi. Mijoz safar sanasi hamda kishilar sonini tanlaydi, bron so‘rovini yuboradi va kod orqali holatini tekshiradi. Admin turpaketlar, rasmlar, to‘lov rekvizitlari va bronlarni boshqaradi.
 
-Jonli sayt: **[unistay.uz](https://unistay.uz)**. U Cloudflare Workers’da ishlaydi va `cloudflare-migration` tarmog‘idan avtomatik yangilanadi.
+`unistay.uz` manzilida 2026-yil 23-dekabrdan talabalar platformasi turadi. Turfirma sayti `travel.unistay.uz` manziliga va UzCloud serveriga ko‘chirilmoqda: [docs/uzcloud.md](docs/uzcloud.md). Ko‘chirish tugaguncha u Cloudflare Workers’da (`unistay-uz`) ishlaydi va `cloudflare-migration` tarmog‘idan avtomatik yangilanadi.
 
 ## Boshqarish
 
-- [unistay.uz/admin](https://unistay.uz/admin) sahifasiga administrator emaili bilan kiring.
+- Sayt manzilining `/admin` sahifasiga kiring: Cloudflare’da administrator emaili, UzCloud’da admin paroli bilan.
 - **Turpaketlar** bo‘limida paket qo‘shing yoki tahrirlang: matn, narx, kartochka rasmi, orqa fon rasmi va 8 tagacha qo‘shimcha surat. Yangi turpaket uchun kod yozish yoki GitHub’ga fayl yuklash shart emas.
 - **Bosh sahifa** bo‘limida bosh ekran va bo‘limlar rasmlari, yozuvlari hamda musiqani almashtiring.
 - **To‘lov sozlamalari** bo‘limida oluvchi nomi, hisob raqami va mijozga ko‘rsatmani saqlang. Faol paketlarda shu rekvizitlar chiqadi.

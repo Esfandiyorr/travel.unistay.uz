@@ -24,7 +24,7 @@ export const categoryCopy = {
 };
 export const statusNames = { pending: 'Tasdiq kutilmoqda', confirmed: 'Tasdiqlangan', cancelled: 'Bekor qilingan' };
 const months = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const ASSET_VERSION = 'unistay-8';
+const ASSET_VERSION = 'unistay-9';
 
 export const readableDate = (value, language) => {
   const [year, month, day] = value.split('-');
@@ -64,6 +64,9 @@ function brand(language, { light = true } = {}) {
 
 const terduLogo = (language, size = 46) => `<img class="terdu-logo" src="/assets/terdu-logo.png" alt="${translate(language, 'Termiz davlat universiteti')}" width="${size}" height="${size}">`;
 
+// Set by hosts with their own admin sign-in (server/main.js): where the sign-out button posts.
+export const adminTools = { signOut: '' };
+
 export function layout(title, body, {
   description, admin = false, language = 'uz', current = '/', languageChoices = languages, home = false, bodyClass = '',
 } = {}) {
@@ -96,7 +99,8 @@ export function layout(title, body, {
       ${brand(language)}
       ${nav}
       <div class="header-tools">
-        ${admin ? `<a class="button button--glass" href="/">${icon('back')} <span>Saytga qaytish</span></a>` : `
+        ${admin ? `<a class="button button--glass" href="/" aria-label="Saytga qaytish">${icon('back')} <span>Saytga qaytish</span></a>
+        ${adminTools.signOut && bodyClass === 'page-admin' ? `<form method="post" action="${adminTools.signOut}"><button class="button button--glass" type="submit" aria-label="Chiqish">${icon('lock')} <span>Chiqish</span></button></form>` : ''}` : `
         <nav class="language-nav" aria-label="${t('Til')}">${languageNav}</nav>
         <a class="header-icon" href="${href('/bron-holati')}" aria-label="${t('Bron holati')}" title="${t('Bron holati')}">${icon('ticket')}</a>`}
         ${terduLogo(language, 44)}

@@ -5,6 +5,7 @@ import {
 import { assets } from 'unistay:assets';
 import { ensureCatalog } from './catalog.js';
 import { ensureSchema } from './schema-upgrade.js';
+import { exportData, mayExport } from './export.js';
 import { cloudflareAdminAccessError } from './admin-access.js';
 import {
   adminBookings, adminHomeMedia, adminMessages, adminPayment, adminTourForm, adminTours,
@@ -702,6 +703,9 @@ async function handle(request, env, ctx) {
   if (isAdmin) return adminRoute(env, url, form);
 
   const db = env.DB;
+  if (path === '/eksport' && !form && await mayExport(request, env)) {
+    return reply(JSON.stringify(await exportData(db)), 200, { 'Content-Type': 'application/json; charset=utf-8' });
+  }
   if (path === '/' && !form) return homePage(db, url, language, { sent: url.searchParams.has('yuborildi') });
   if (path === '/murojaat' && form) return saveMessage(db, url, form, language);
   if (path === '/joylar' && !form) return html(placesCatalog(language));
