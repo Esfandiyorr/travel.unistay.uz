@@ -122,7 +122,6 @@ export function layout(title, body, {
       <nav class="footer-links" aria-label="${t('Quyi menyu')}">
         <a href="${href('/joylar')}">${t('Turistik joylar')}</a>
         <a href="${href('/bron-holati')}">${t('Bron holati')}</a>
-        <a href="/admin">${icon('lock')} ${t('Admin panel')}</a>
       </nav>
       <div class="footer-terdu">${terduLogo(language, 72)}</div>
     </div>
