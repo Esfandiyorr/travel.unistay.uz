@@ -53,6 +53,12 @@ cd deploy/uzcloud && docker compose up -d --build
 
 Yangi versiyaga qaytish uchun `git checkout main` qilib, yangilash buyrug‘ini qayta bering. Yangi versiya baza tuzilishini o‘zgartirgan bo‘lsa, avval maslahatlashing.
 
+## Google qidiruvi
+
+Sayt Google uchun sahifalar ro‘yxatini o‘zi tuzadi: <https://travel.unistay.uz/sitemap.xml>. E’lon qilingan har bir turpaket unga avtomatik tushadi, yashirilgani chiqib ketadi. Admin panel, bron sahifalari va topilmagan manzillar qidiruvga berilmaydi.
+
+Google sahifalarni qachon ko‘rgani [Search Console](https://search.google.com/search-console) da ko‘rinadi. U yerda `unistay.uz` domeni bir marta tasdiqlanadi (DNS’da `TXT` yozuvi), keyin **Sitemaps** bo‘limiga yuqoridagi manzil kiritiladi.
+
 ## Zaxira
 
 Sayt bazani har kuni soat 03:00 dan keyin o‘zi nusxalaydi. Bu nusxa serverning o‘zida turadi: server buzilsa, u ham yo‘qoladi. Rasmlar kunlik nusxaga kirmaydi.

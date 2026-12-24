@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import site from '../worker/index.js';
+import { site as siteAddress } from '../worker/search.js';
 import { adminTools } from '../worker/views.js';
 import { AdminAuth } from './auth.js';
 import { startBackups } from './backup.js';
@@ -23,6 +24,7 @@ const database = new SqliteD1(paths.database);
 database.migrate();
 const env = { DB: database, BUCKET: new FileBucket(paths.media), UNISTAY_ADMIN_EMAIL: ADMIN };
 const auth = new AdminAuth(paths.password, origin);
+siteAddress.origin = origin;
 adminTools.signOut = '/admin/chiqish';
 adminTools.security = '/admin/himoya';
 

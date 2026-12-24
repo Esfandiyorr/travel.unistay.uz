@@ -3,6 +3,7 @@ import { placeGroups } from './places.js';
 import { contact, messageLimits } from './contact.js';
 import { alert, currency, escapeHtml, icon, money } from './ui.js';
 import { textLines } from './services.js';
+import { agencyData, brandName, breadcrumbData, searchTags } from './search.js';
 import { photoCaption, photoCredits, tourPhotos } from './photos.js';
 import { mapTours, termezMapSection } from './termez-map.js';
 
@@ -70,6 +71,8 @@ export const adminTools = { signOut: '', security: '' };
 
 export function layout(title, body, {
   description, admin = false, language = 'uz', current = '/', languageChoices = languages, home = false, bodyClass = '',
+  // Search engines list a page only when it says so, at `searchPath`.
+  searchPath = '', searchData = [],
 } = {}) {
   const t = (text) => translate(language, text);
   const href = (path) => localizedPath(path, language);
@@ -86,8 +89,9 @@ export function layout(title, body, {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#062a1c">
-  <meta name="description" content="${escapeHtml(description || t('UniStay — TerDU qoshidagi turfirma: ichki va tashqi turizm, gid xizmati, ta’lim va biznes sayohatlari.'))}">
+  <meta name="description" content="${escapeHtml(description || t('UniStay Travel — Termiz davlat universiteti (TerDU) qoshidagi turfirma: ichki va xorijiy turpaketlar, gid xizmati, ta’lim va biznes sayohatlari.'))}">
   <title>${escapeHtml(title)}</title>
+  ${searchPath && !admin ? searchTags({ path: searchPath, language, choices: languageChoices, data: searchData }) : '<meta name="robots" content="noindex">'}
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_VERSION}">
   ${home ? `<script src="/assets/gate.js?v=${ASSET_VERSION}"></script>` : ''}
@@ -126,7 +130,7 @@ export function layout(title, body, {
       </nav>
       <div class="footer-terdu">${terduLogo(language, 72)}</div>
     </div>
-    <p class="wrap footer-copy">© ${new Date().getUTCFullYear()} UniStay · Powered by TerDU</p>
+    <p class="wrap footer-copy">© ${new Date().getUTCFullYear()} ${brandName} · Powered by TerDU</p>
   </footer>
 </body>
 </html>`;
@@ -256,7 +260,7 @@ function heroSlider(tours, featured, initialSet, media, language, copy) {
   const firstBackground = first.item.tour ? tourBackground(first.item.tour, media) : first.item.category
     ? sectionGallery(media, first.item.category)[0] || '' : startGallery(media)[0] || '';
   return `<section class="hero${visible.length < 2 ? ' hero--single' : ''}" data-hero data-set="${current}" aria-roledescription="${t('karusel')}" aria-label="${t('Reklama: tanlangan turpaketlar')}">
-    <h1 class="visually-hidden">UniStay — ${t('TerDU qoshidagi turfirma')}</h1>
+    <h1 class="visually-hidden">${brandName} — ${t('TerDU qoshidagi turfirma')}</h1>
     <div class="hero-backdrop" aria-hidden="true">
       <div class="hero-layer${firstBackground ? ' has-image is-visible' : ''}" data-layer>${fittedPhoto(firstBackground, 'hero', { priority: true })}</div>
       <div class="hero-layer" data-layer>${fittedPhoto('', 'hero')}</div>
@@ -393,20 +397,20 @@ export function home(tours, { category, heroSet = 'all', media, texts, slides, c
   const t = (text) => translate(language, text);
   const copy = Object.fromEntries(['start', ...Object.keys(categoryNames)].map((key) => [key, sectionCopy(texts, key, language)]));
   const current = category === 'domestic' ? '/' : `/?tur=${category}`;
-  return layout(t('UniStay — TerDU qoshidagi turfirma'), `
+  return layout(t('UniStay Travel — Termizdagi turfirma: ichki va xorijiy turlar'), `
     ${intro(media, language)}
     ${heroSlider(tours, slides, heroSet, media, language, copy)}
     ${catalogSection(tours, category, media, language, copy)}
     ${contactSection(language, contactState)}
     ${musicButton(media, language)}
-  `, { language, current, home: true, bodyClass: 'page-home' });
+  `, { language, current, home: true, bodyClass: 'page-home', searchPath: '/', searchData: agencyData() });
 }
 
 export function placesCatalog(language) {
   const t = (text) => translate(language, text);
   const title = t('Turistik joylar');
   const description = t('Surxondaryodagi tarixiy obidalar, tog‘lar va sharsharalar haqida o‘qing. Har bir joy uchun tashrifga oid tavsiya bor.');
-  return layout(`${title} — UniStay`, `
+  return layout(`${title} — ${brandName}`, `
     <section class="page-head"><div class="wrap">
       <h1>${title}</h1>
       <p>${description}</p>
@@ -428,7 +432,7 @@ export function placesCatalog(language) {
           </div>
         </section>`).join('')}
     </div>
-  `, { description, language, current: '/joylar', languageChoices: placesLanguages });
+  `, { description, language, current: '/joylar', languageChoices: placesLanguages, searchPath: '/joylar' });
 }
 
 function paymentInfo(payment, sample, language) {
@@ -534,7 +538,9 @@ export function tourDetail(tour, {
   const current = `/turlar/${tour.id}`;
   const banner = tour.background || tour.image || sectionGallery(media, tour.category)[0] || '';
   const request = tour.price_mode === 'request';
-  return layout(`${tour.title} — UniStay`, `
+  // Some tour names do not say where the tour goes.
+  const place = tour.title.toLowerCase().includes(tour.location.split(/[ ,·]/)[0].toLowerCase()) ? '' : `, ${tour.location}`;
+  return layout(`${tour.title}${place} — ${brandName}`, `
     <section class="tour-hero">
       ${banner ? fittedPhoto(banner, 'tour-hero', { priority: true }) : ''}
       <div class="hero-shade"></div>
@@ -581,7 +587,18 @@ export function tourDetail(tour, {
       <span><strong>${priceParts(tour, language).amount}</strong>${priceParts(tour, language).unit ? `<small>${priceParts(tour, language).unit}</small>` : ''}</span>
       <span class="button button--accent">${t(request ? 'Bog‘lanish' : 'Bron qilish')} ${icon('arrow')}</span>
     </a>
-  `, { description: tour.summary, language, current, bodyClass: 'page-tour' });
+  `, {
+    description: tour.summary,
+    language,
+    current,
+    bodyClass: 'page-tour',
+    searchPath: current,
+    searchData: breadcrumbData([
+      [t('Bosh sahifa'), localizedPath('/', language)],
+      [t(categoryNames[tour.category]), localizedPath(`/?tur=${tour.category}`, language)],
+      [tour.title, localizedPath(current, language)],
+    ]),
+  });
 }
 
 export function bookingResult(booking, payment, language = 'uz') {

@@ -15,6 +15,7 @@ import {
   homeMedia, homeMediaSlots, saveHomeMedia, saveSectionTexts, sectionTextLanguages, sectionTextLimits, sectionTexts, textKeys,
 } from './settings.js';
 import { priceModes } from './services.js';
+import { robotsFile, sitemapFile } from './search.js';
 import { MAX_TOUR_PHOTOS, tourPhotos } from './photos.js';
 import {
   bookingResult, categoryNames, home, infoPage, lookupPage, placesCatalog, priceParts, statusNames, tourDetail,
@@ -705,6 +706,14 @@ async function handle(request, env, ctx) {
   const db = env.DB;
   if (path === '/eksport' && !form && await mayExport(request, env)) {
     return reply(JSON.stringify(await exportData(db)), 200, { 'Content-Type': 'application/json; charset=utf-8' });
+  }
+  if (path === '/robots.txt' && !form) {
+    return reply(robotsFile(url.origin), 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+  }
+  if (path === '/sitemap.xml' && !form) {
+    await ensureCatalog(db);
+    const tours = await list(db.prepare('SELECT id, image FROM tours WHERE published = 1 ORDER BY sort_order, created_at DESC'));
+    return reply(sitemapFile(url.origin, tours), 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
   }
   if (path === '/' && !form) return homePage(db, url, language, { sent: url.searchParams.has('yuborildi') });
   if (path === '/murojaat' && form) return saveMessage(db, url, form, language);

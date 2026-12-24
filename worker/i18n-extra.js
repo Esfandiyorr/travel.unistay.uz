@@ -24,7 +24,14 @@ const entries = {
   'Yo‘nalishlar': ['Destinations', 'Reiseziele'],
   'Reklama: tanlangan turpaketlar': ['Featured tours', 'Ausgewählte Reisen'],
   'TerDU qoshidagi turfirma': ['travel agency of Termez State University', 'Reisebüro der Staatlichen Universität Termiz'],
-  'UniStay — TerDU qoshidagi turfirma': ['UniStay — travel agency of Termez State University', 'UniStay — Reisebüro der Staatlichen Universität Termiz'],
+  'UniStay Travel — Termizdagi turfirma: ichki va xorijiy turlar': [
+    'UniStay Travel — travel agency in Termez: tours in Uzbekistan and abroad',
+    'UniStay Travel — Reisebüro in Termiz: Reisen in Usbekistan und ins Ausland',
+  ],
+  'UniStay Travel — Termiz davlat universiteti (TerDU) qoshidagi turfirma: ichki va xorijiy turpaketlar, gid xizmati, ta’lim va biznes sayohatlari.': [
+    'UniStay Travel — the travel agency of Termez State University: tours in Uzbekistan and abroad, local guides, study and business trips.',
+    'UniStay Travel — das Reisebüro der Staatlichen Universität Termiz: Reisen in Usbekistan und ins Ausland, Reiseleitung, Studien- und Geschäftsreisen.',
+  ],
   'Slaydni tanlash': ['Choose a slide', 'Folie auswählen'],
   Slayd: ['Slide', 'Folie'],
   'Oldingi slayd': ['Previous slide', 'Vorherige Folie'],
