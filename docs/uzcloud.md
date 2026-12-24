@@ -1,57 +1,86 @@
-# Turfirma saytini UzCloud serveriga ko‘chirish
+# Turfirma sayti UzCloud serverida
 
-Sayt talabalar platformasi (`unistay.uz`) turgan serverda, alohida konteynerda ishlaydi. Manzili — `travel.unistay.uz`. Platformaning bazasi va fayllariga ulanmaydi. HTTPS’ni platformaning Caddy xizmati beradi.
+Sayt 2026-yil 24-dekabrdan beri shu serverda ishlaydi: <https://travel.unistay.uz>, admin panel — <https://travel.unistay.uz/admin> (parol bilan).
+
+Server talabalar platformasi (`unistay.uz`) bilan bitta, lekin turfirma alohida konteynerda turadi va platformaning bazasi hamda fayllariga ulanmaydi. HTTPS’ni platformaning Caddy xizmati beradi.
 
 | Nima | Qayerda |
 |---|---|
-| Baza (turpaketlar, bronlar, xabarlar, matnlar) | `turfirma_data` hajmi, `/data/turfirma.sqlite` |
+| Kod | `/root/turfirma`, `main` tarmog‘i |
+| Konteyner | `turfirma-turfirma-1` |
+| Hamma ma’lumot | `turfirma_data` hajmi, konteyner ichida `/data` |
+| Baza (turpaketlar, bronlar, xabarlar, matnlar) | `/data/turfirma.sqlite` |
 | Rasm va musiqa | `/data/rasmlar` |
 | Kunlik zaxira (oxirgi 14 kun, faqat baza) | `/data/zaxira` |
 | Admin paroli (faqat xeshi) | `/data/admin.json` |
+| HTTPS sozlamasi | platforma repozitoriysi, `deploy/uzcloud/Caddyfile` |
 
-## Ko‘chirish
+## Kundalik buyruqlar
 
-**1. Platformaning Caddyfile fayli.** `deploy/uzcloud/Caddyfile.travel` matnini platforma repozitoriysidagi `deploy/uzcloud/Caddyfile` oxiriga qo‘shing. Keyin serverda:
+Hammasi `/root/turfirma/deploy/uzcloud` papkasida bajariladi.
 
-```sh
-cd /root/unistay && git pull
-cd deploy/uzcloud && docker compose up -d --no-deps --force-recreate caddy
-```
-
-**2. DNS.** Cloudflare’da `unistay.uz` domeniga yangi yozuv qo‘shing: turi `A`, nomi `travel`, qiymati — `unistay.uz` ning `A` yozuvidagi IP manzil, proksi o‘chiq (DNS only). Mavjud yozuvlarga tegmang.
-
-**3. Saytni ishga tushirish.** Serverda:
-
-```sh
-cd /root && git clone https://github.com/Esfandiyorr/travel.unistay.uz.git turfirma
-cd turfirma/deploy/uzcloud
-docker compose up -d --build
-docker compose exec turfirma node parol.mjs
-```
-
-Oxirgi buyruq admin parolini so‘raydi (kamida 12 belgi).
-
-**4. Ma’lumotni ko‘chirish.** Kalit yarating: `openssl rand -hex 32`. Cloudflare’da `unistay-uz` → **Settings → Variables and Secrets** bo‘limiga `UNISTAY_EXPORT_KEY` nomli **Secret** qilib qo‘ying. Kalitni chatga yozmang. Keyin serverda:
-
-```sh
-docker compose exec turfirma node kochirish.mjs https://unistay-uz.HISOB.workers.dev
-```
-
-Manzil Cloudflare’dagi **Settings → Domains & Routes** bo‘limida yozilgan. Buyruq kalitni so‘raydi, rasmlarni va bazani ko‘chiradi, oxirida sonini yozadi. Yangi saytda yangi bron yoki xabar paydo bo‘lguncha uni takrorlash mumkin.
-
-**5. Tekshirish.** `https://travel.unistay.uz` va `https://travel.unistay.uz/admin` ni oching. Turpaketlar, rasmlar va bronlar joyidaligini ko‘ring.
-
-**6. Tugatish.** Cloudflare’dagi `UNISTAY_EXPORT_KEY` ni o‘chiring. Eski manzilda yangi bronlar qolib ketmasligi uchun **Domains & Routes** bo‘limida uning manzilini o‘chiring. Loyihaning o‘zini va bazasini 2–3 hafta saqlab turing.
-
-## Keyin
-
-| Ish | Buyruq (`/root/turfirma/deploy/uzcloud` papkasida) |
+| Ish | Buyruq |
 |---|---|
-| Yangi versiya | `git pull && docker compose up -d --build` |
-| Holat | `docker compose ps` va `docker compose logs --tail 50` |
-| Parolni almashtirish | `docker compose exec turfirma node parol.mjs` |
-| Hamma ma’lumotni nusxalash | `docker compose cp turfirma:/data ./nusxa-$(date +%F)` |
+| Yangi versiyani ishga tushirish | `git pull && docker compose up -d --build && docker compose ps` |
+| Holat | `docker compose ps` |
+| Jurnal | `docker compose logs --tail 50` |
+| Qayta ishga tushirish | `docker compose restart` |
+| Admin parolini almashtirish | `docker compose exec turfirma node parol.mjs` |
 
-`docker compose down -v` buyrug‘ini **hech qachon** bermang: u baza va rasmlarni o‘chiradi.
+`main` tarmog‘iga chiqqan kod o‘zi ishga tushmaydi: birinchi buyruqni serverda berish kerak. Yarim daqiqadan keyin `docker compose ps` da `healthy` yozuvi chiqishi kerak.
 
-Kunlik zaxira serverning o‘zida turadi. Server buzilsa u ham yo‘qoladi, shuning uchun nusxani vaqti-vaqti bilan boshqa joyga ko‘chiring. Unda mijozlarning ismi va telefoni bor: uni GitHub’ga yoki chatga yuklamang.
+> **Hech qachon** `docker compose down -v` buyrug‘ini bermang: `-v` baza va rasmlarni o‘chiradi.
+
+### Oldingi versiyaga qaytish
+
+```sh
+cd /root/turfirma && git log --oneline -5
+git checkout OLDINGI-COMMIT
+cd deploy/uzcloud && docker compose up -d --build
+```
+
+Yangi versiyaga qaytish uchun `git checkout main` qilib, yangilash buyrug‘ini qayta bering. Yangi versiya baza tuzilishini o‘zgartirgan bo‘lsa, avval maslahatlashing.
+
+## Zaxira
+
+Sayt bazani har kuni soat 03:00 dan keyin o‘zi nusxalaydi. Bu nusxa serverning o‘zida turadi: server buzilsa, u ham yo‘qoladi. Rasmlar kunlik nusxaga kirmaydi.
+
+**Bazaning qo‘lda nusxasi** (baza tuzilishi o‘zgaradigan har bir yangilanishdan oldin; sayt to‘xtamaydi):
+
+```sh
+docker compose exec turfirma node -e "const f='/data/zaxira/qolda-'+Date.now()+'.sqlite'; new (require('node:sqlite').DatabaseSync)('/data/turfirma.sqlite').exec('VACUUM INTO \''+f+'\''); console.log('Zaxira tayyor:', f)"
+```
+
+**Hamma ma’lumot, rasmlar bilan** (sayt bir necha soniya to‘xtaydi):
+
+```sh
+docker compose stop && docker compose cp turfirma:/data /root/turfirma-nusxa-$(date +%F) ; docker compose start
+```
+
+Papkani vaqti-vaqti bilan boshqa kompyuterga ko‘chiring. Unda mijozlarning ismi va telefoni bor: GitHub’ga yoki chatga yuklamang.
+
+## Boshqa serverga o‘rnatish
+
+Server almashsa, sayt shunday o‘rnatiladi. Platforma yangi serverda allaqachon ishlab turgan bo‘lishi kerak, chunki uning Caddy xizmati va `unistay_edge` tarmog‘i ishlatiladi.
+
+1. Platformaning `deploy/uzcloud/Caddyfile` faylida `travel.unistay.uz` bloki borligini tekshiring. Uning nusxasi — `deploy/uzcloud/Caddyfile.travel`.
+2. DNS’da `travel` nomli `A` yozuvini yangi server IP manziliga qarating, proksi o‘chiq (DNS only).
+3. Saytni ishga tushiring:
+
+   ```sh
+   cd /root && git clone https://github.com/Esfandiyorr/travel.unistay.uz.git turfirma
+   cd turfirma/deploy/uzcloud && docker compose up -d --build
+   ```
+
+4. Ma’lumotni to‘liq nusxadan tiklang (`SANA` o‘rniga nusxa sanasini yozing):
+
+   ```sh
+   docker compose stop
+   docker compose cp /root/turfirma-nusxa-SANA/. turfirma:/data
+   docker run --rm -v turfirma_data:/data node:22-bookworm-slim chown -R node:node /data
+   docker compose start
+   ```
+
+## Ko‘chirish tarixi
+
+2026-yil 24-dekabrda Cloudflare’dan 21 ta turpaket, 2 ta bron va 13 ta fayl ko‘chirildi (`server/import.js`). Shundan keyin ko‘chirish kaliti o‘chirildi va eski `workers.dev` manzili yopildi. Cloudflare’dagi nusxa vaqtincha zaxira: [cloudflare.md](cloudflare.md).

@@ -1,20 +1,22 @@
-# Unistay
+# UniStay turfirma sayti
 
 Surxondaryo va xorijiy turpaketlar katalogi. Mijoz safar sanasi hamda kishilar sonini tanlaydi, bron so‘rovini yuboradi va kod orqali holatini tekshiradi. Admin turpaketlar, rasmlar, to‘lov rekvizitlari va bronlarni boshqaradi.
 
-`unistay.uz` manzilida 2026-yil 23-dekabrdan talabalar platformasi turadi. Turfirma sayti `travel.unistay.uz` manziliga va UzCloud serveriga ko‘chirilmoqda: [docs/uzcloud.md](docs/uzcloud.md). Ko‘chirish tugaguncha u Cloudflare Workers’da (`unistay-uz`) ishlaydi va `cloudflare-migration` tarmog‘idan avtomatik yangilanadi.
+Jonli sayt: **[travel.unistay.uz](https://travel.unistay.uz)**. U UzCloud serverida, `main` tarmog‘idagi kod bilan ishlaydi. Server buyruqlari va zaxira: [docs/uzcloud.md](docs/uzcloud.md). Cloudflare’da faqat eski zaxira nusxa turibdi: [docs/cloudflare.md](docs/cloudflare.md).
+
+`unistay.uz` boshqa loyiha: talabalar platformasi. Uning kodi `Esfandiyorr/unistay.uz` repozitoriysida.
 
 ## Boshqarish
 
-- Sayt manzilining `/admin` sahifasiga kiring: Cloudflare’da administrator emaili, UzCloud’da admin paroli bilan.
+- [travel.unistay.uz/admin](https://travel.unistay.uz/admin) sahifasiga admin paroli bilan kiring.
 - **Turpaketlar** bo‘limida paket qo‘shing yoki tahrirlang: matn, narx, kartochka rasmi, orqa fon rasmi va 8 tagacha qo‘shimcha surat. Yangi turpaket uchun kod yozish yoki GitHub’ga fayl yuklash shart emas.
 - **Bosh sahifa** bo‘limida bosh ekran va bo‘limlar rasmlari, yozuvlari hamda musiqani almashtiring.
-- **To‘lov sozlamalari** bo‘limida oluvchi nomi, hisob raqami va mijozga ko‘rsatmani saqlang. Faol paketlarda shu rekvizitlar chiqadi.
+- **To‘lov** bo‘limida oluvchi nomi, hisob raqami va mijozga ko‘rsatmani saqlang. Faol paketlarda shu rekvizitlar chiqadi.
 - **Bronlar** bo‘limida so‘rovni ko‘ring, safarni tasdiqlang yoki bekor qiling. Pul tushganini tekshirgandan keyin to‘lov holatini belgilang.
 
 Boshlang‘ich katalogdagi marshrutlar, narxlar va rasmlar namunaviy. Namunaviy paketlar sinov bronini qabul qiladi va haqiqiy to‘lov rekvizitlarini ko‘rsatmaydi. Haqiqiy paket e’lon qilish uchun ma’lumotlarni tekshirib, turpaket sozlamasidagi **Namunaviy dastur** belgisini olib tashlang.
 
-## Ishga tushirish
+## Kompyuterda sinash
 
 Node.js 22 yoki yangirog‘i bilan:
 
@@ -23,14 +25,30 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` Worker’ni yig‘adi va mahalliy D1 migratsiyalarini qo‘llaydi. Odatdagi manzil `http://127.0.0.1:4173`. Mahalliy ishga tushirish katalog va bron shaklini sinash uchun yetarli. Mahalliy admin panelni sinash uchun `dist/server/.dev.vars` faylida `UNISTAY_ADMIN_EMAIL` qiymatini bering va so‘rovga `oai-authenticated-user-id` hamda shu email yozilgan `oai-authenticated-user-email` sarlavhalarini qo‘shing.
+Sayt `http://127.0.0.1:4173` manzilida, alohida sinov bazasi bilan ochiladi. Bu katalog va bron shaklini sinash uchun yetarli.
 
-Yig‘ilgan Worker `dist/server/index.js` da, D1 migratsiyalari `drizzle/` da. Cloudflare’da `DB` (D1) va `BUCKET` (R2) ulanadi, admin kirishini Cloudflare Access tekshiradi. Sozlash tartibi: [docs/cloudflare.md](docs/cloudflare.md).
+Serverdagi versiyani admin panel bilan birga sinash:
 
-Sayt brauzerdan to‘lov kartasi ma’lumotlarini olmaydi. Bank o‘tkazmasini admin qo‘lda tekshiradi. GitHub repozitoriysi kodni saqlaydi, sayt esa serverda ishlaydigan Worker’ni talab qiladi.
+```bash
+npm run build:uzcloud
+export UNISTAY_DATA_DIR=.wrangler/uzcloud UNISTAY_PUBLIC_URL=http://127.0.0.1:3000
+node dist/uzcloud/sayt.mjs
+```
+
+Sinov admin parolini boshqa oynada, xuddi shu `UNISTAY_DATA_DIR` bilan qo‘ying: `node dist/uzcloud/parol.mjs`.
+
+Sayt kodi `worker/` papkasida, serverga moslash qismi `server/` da, konteyner sozlamasi `deploy/uzcloud/` da. Baza tuzilishi `db/schema.js` va `drizzle/` da: yangi migratsiyani sayt ishga tushganda o‘zi qo‘llaydi.
+
+Sayt brauzerdan to‘lov kartasi ma’lumotlarini olmaydi. Bank o‘tkazmasini admin qo‘lda tekshiradi.
 
 ## O‘zgarishni saytga chiqarish
 
-1. O‘zgarishni `cloudflare-migration` asosidagi alohida tarmoqda qiling va mahalliy sinovdan o‘tkazing.
-2. Sayt egasi rozi bo‘lgach, uni `cloudflare-migration` tarmog‘iga qo‘shing. Cloudflare Workers Builds saytni o‘zi yig‘ib yangilaydi.
-3. GitHub’da shu commit yonidagi **Workers Builds: unistay-uz** tekshiruvi muvaffaqiyatli tugaganini ko‘ring.
+1. `main` asosida yangi tarmoq oching, o‘zgarishni qiling va sinab ko‘ring.
+2. Sayt egasi ruxsat bergach, uni `main` tarmog‘iga qo‘shing.
+3. Serverda yangi versiyani ishga tushiring:
+
+   ```sh
+   cd /root/turfirma/deploy/uzcloud && git pull && docker compose up -d --build && docker compose ps
+   ```
+
+`cloudflare-migration` tarmog‘iga hech narsa chiqarmang.
